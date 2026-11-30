@@ -40,9 +40,17 @@ const T = {
   tiltBlurPx: 7, tiltBand: 0.33,
   bg: ['#d3e4f3', '#a9c8e6', '#ffdcb8'],
   itemSpin: 13, itemLift: 0.3, itemLiftSec: 0.3, vanishSec: 0.28, glintStep: 0.16, faceSpeed: 0.05,
-  smallR: 0.15, smallMax: 1.4,
-  visPlayer: 1.22, visCat: 1.15,
+  smallR: 0.15, smallMax: 1.5,
+  pinVis: 1.1,
+  visPlayer: 1.3, visCat: 1.15,
   itemMinLen: 0.2, itemVisMax: 1.6,
+  aimPath: false,
+  arcOn: true, arcCol: '#ffae2e',
+  arcLen: [0.75, 2.2], arcH: [0.32, 0.8], arcY0: 0.42, arcTop: 0.45,
+  arcGap: 0.15, arcGapPx: 12, arcR: 0.05, arcMinPx: 4, arcFlow: 0.45,
+  arcWall: 0.12, arcFadeSec: 0.16, arcLand: 1.35,
+  holdScale: 1.3,
+  turnRate: 22, doneTurnRate: 5, doneYaw: 90,
   dotGap: 0.25, dotMinGapPx: 19, dotR: 0.062, dotMinPx: 4.6, dotDash: 1.8, dotFlow: 0.55, dotMax: 80, dotAlpha: 1, dotFade: 0.22,
   bendDeg: 30, bendDot: 1.15,
   destAlpha: 0.72, destTint: '#1a86ff', destRim: 0.85, destNear: [0.3, 0.75], destRing: 1.15,
@@ -54,29 +62,32 @@ const T = {
   snapSec: 0.05, slackSec: 0.16, tipKeepSec: 0.06,
   faceRate: 16,
   weakRing: 1.25,
-  relBig: 1.9, relBigHold: 0.03, relBigSec: 0.17,
+  relBig: 2.2, relBigHold: 0.03, relBigSec: 0.17,
   relTail: 2.2, relTailSec: 0.14,
-  relWordPx: [24, 29], relWordSec: 0.55,
-  dashSec: 0.22, dashStretch: 0.32, dashDust: 7, dashLines: 6,
+  relWordPx: [28, 36], relWordSec: 0.55,
+  dashSec: 0.22, dashStretch: 0.4, dashDust: 10, dashLines: 8,
   echoAlpha: 0.55, echoSec: 0.4, echoNear: [0.06, 0.3],
-  hopV: [0.8, 26], hopH: [0.07, 0.55],
+  hopV: [0.8, 26], hopH: [0.1, 0.85],
   hopGrav: 15, hopBounce: 0.36, hopLand: 1.1,
-  hopSpin: [4, 16], hopRoll: 0.55, hopSettle: 8,
-  partN: [2, 7], partV: [1.2, 3.4], partFrame: 20,
-  shakeHit: 0.012, shakeWall: 0.02, shakeStrike: 0.03, shakeThrow: 0.0035,
-  wordMinV: 7, wordBigV: 16, wordPlayerV: 2.1, wordPx: [21, 31], wordSec: 0.55, wordMax: 2, wordGapPx: 90, wordEvery: 0.4,
-  strikeSec: 0.85, strikeW: [0.6, 0.76], strikePx: 26, comboPx: 30, strikeAt: [0.2, 0.8],
+  hopSpin: [5, 20], hopRoll: 0.55, hopSettle: 8,
+  partN: [3, 11], partV: [1.5, 4.5], partFrame: 32, partScale: 1.35,
+  shakeHit: 0.018, shakeWall: 0.03, shakeStrike: 0.045, shakeThrow: 0.005,
+  wordMinV: 6, wordBigV: 15, wordPlayerV: 2.1, wordPx: [26, 40], wordSec: 0.6, wordMax: 3, wordGapPx: 90, wordEvery: 0.4,
+  strikeSec: 0.95, strikeW: [0.7, 0.88], strikePx: 30, comboPx: 36, strikeAt: [0.2, 0.8],
   lineV: 2.6, lineEvery: 0.03,
   fastV: [1.6, 4.5], trailBoost: 1.1, trailBoostLen: 1.1,
   leanMax: 0.2, stretch: 0.1, squash: 0.3, squashHz: 4.5, squashV: 1.5,
-  tailSec: 0.6, tailV: 5, tailW: 0.032, tailLife: 0.13, kickPan: 0.012,
+  tailSec: 0.6, tailV: 5, tailW: 0.042, tailLife: 0.13, kickPan: 0.012,
   bangPx: 46,
-  blastFlash: 0.5, blastFlashSec: 0.16, blastFlashCol: '#ffd6a0',
-  blastRingSec: 0.26, blastDust: 16, blastCloud: 6,
-  blastShake: 0.06, blastZoom: 0.075, blastZoomSec: [0.05, 0.28],
-  blastHopV: 26, blastWordPx: [34, 64], blastWordSec: 0.85, blastWordW: 0.84, blastWordAt: 0.24,
+  blastFlash: 0.75, blastFlashSec: 0.2, blastFlashCol: '#ffd6a0',
+  blastRingSec: 0.3, blastDust: 24, blastCloud: 10,
+  blastShake: 0.085, blastZoom: 0.14, blastZoomSec: [0.05, 0.12, 0.42],
+  strikeZoom: 0.07, strikeZoomSec: [0.05, 0.08, 0.35],
+  wallZoom: 0.04, wallZoomSec: [0.03, 0.03, 0.25],
+  aimCalmRate: 12, aimCalmShake: 0.6,
+  blastHopV: 32, blastWordPx: [40, 80], blastWordSec: 0.9, blastWordW: 0.9, blastWordAt: 0.24,
   blastWordK: [0.44, 0.56, 0.76],
-  blastCrash: 0.45,
+  blastCrash: 0.6,
   coachZone: [[-128, -98, 102, 74], [-60, -44, 120, 88], [26, 24, 102, 74]],
   trailW: 0.25, trailOpacity: 0.86, trailFade: 5.5, trailMin: 0.46, trailWhite: 0.14, trailGlow: 1.08, trailSnap: [1.0, 0.96],
   ghostAlpha: 0.5, silAlpha: 0.5,
@@ -86,9 +97,9 @@ const T = {
   snapSide: 0.22, snapSouth: 1.0,
 };
 const QUALITY = {
-  high: { part: 520, dpr: 2, msaa: 4, refl: 0.5, reflQ: 2, shadow: 2048, shq: 2, blk: 10, pcf: 16, bloom: true, tilt: true },
-  mid: { part: 400, dpr: 2, msaa: 4, refl: 0.25, reflQ: 1, shadow: 2048, shq: 1, blk: 6, pcf: 10, bloom: false, tilt: true },
-  low: { part: 240, dpr: 1.5, msaa: 2, refl: 0, reflQ: 0, shadow: 1024, shq: 0, blk: 4, pcf: 4, bloom: false, tilt: false },
+  high: { part: 700, dpr: 2, msaa: 4, refl: 0.5, reflQ: 2, shadow: 2048, shq: 2, blk: 10, pcf: 16, bloom: true, tilt: true },
+  mid: { part: 520, dpr: 2, msaa: 4, refl: 0.25, reflQ: 1, shadow: 2048, shq: 1, blk: 6, pcf: 10, bloom: false, tilt: true },
+  low: { part: 300, dpr: 1.5, msaa: 2, refl: 0, reflQ: 0, shadow: 1024, shq: 0, blk: 4, pcf: 4, bloom: false, tilt: false },
 };
 function itemList() {
   const c = typeof globalThis !== 'undefined' ? globalThis.NFCore : null;
@@ -1245,7 +1256,7 @@ export function createStage(canvas, opts = {}) {
   const cam = new THREE.PerspectiveCamera(T.fov, 1, 1, 200), mirrorCam = new THREE.PerspectiveCamera(T.fov, 1, 1, 200), fitCam = new THREE.PerspectiveCamera(T.fov, 1, 1, 200);
   mirrorCam.layers.set(1);
   const pose = mkPose(), poseFrom = mkPose(), poseGoal = mkPose(), posePlay = mkPose(), poseLive = mkPose(), poseM = mkPose(), poseKeep = mkPose();
-  let camMode = 'play', camT0 = -10, camDur = 0, playDirty = true, poseOk = false, poiX = 0, poiZ = 0, shake = 0, speedK = 0, pxPerM = 50, playerX = 0, playerZ = 0, playerSpeed = 0;
+  let camMode = 'play', camT0 = -10, camDur = 0, playDirty = true, poseOk = false, poiX = 0, poiZ = 0, shake = 0, aimCalm = 0, speedK = 0, pxPerM = 50, playerX = 0, playerZ = 0, playerSpeed = 0;
   function applyPose(p, c) {
     const st = Math.sin(p.tilt), ct = Math.cos(p.tilt), half = p.dist * Math.tan(T.fov * D2R / 2);
     c.position.set(p.tx + p.dist * st * Math.sin(p.yaw), p.ty + p.dist * ct, p.tz + p.dist * st * Math.cos(p.yaw));
@@ -1357,8 +1368,10 @@ export function createStage(canvas, opts = {}) {
     poseLive.dist *= 1 - T.speedZoom * speedK;
     poseLive.tx += (playerX - pose.tx) * T.speedLead * speedK; poseLive.tz += (playerZ - pose.tz) * T.speedLead * speedK;
     camKick.x = damp(camKick.x, 0, 13, dt); camKick.y = damp(camKick.y, 0, 13, dt);
-    poseLive.panX += shake * Math.sin(time * 53) + camKick.x; poseLive.panY += shake * Math.cos(time * 67) + camKick.y;
-    const zk = camMode === 'play' ? zoomK() : 0;
+    aimCalm = damp(aimCalm, aimOn ? 1 : 0, T.aimCalmRate, dt);
+    const sk = shake * (1 - T.aimCalmShake * aimCalm);
+    poseLive.panX += sk * Math.sin(time * 53) + camKick.x; poseLive.panY += sk * Math.cos(time * 67) + camKick.y;
+    const zk = camMode === 'play' ? zoomK() * (1 - aimCalm) : 0;
     if (zk > 0) { poseLive.dist *= 1 - zk; poseLive.tx += (zoomP.x - poseLive.tx) * zk * 1.5; poseLive.tz += (zoomP.z - poseLive.tz) * zk * 1.5; }
     cam.aspect = cssW / cssH;
     applyPose(poseLive, cam);
@@ -1561,7 +1574,7 @@ export function createStage(canvas, opts = {}) {
     labelGeo.setAttribute('aInk', new THREE.Float32BufferAttribute(ink, 1));
     labelGeo.computeBoundingSphere();
   }
-  const PMAX = 520, PS = 26;
+  const PMAX = 700, PS = 26;
   const PD = new Float32Array(PMAX * PS); let pN = 0;
   const quadXY = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]);
   const quadXZ = new Float32Array([-1, 0, -1, -1, 0, 1, 1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0, -1]);
@@ -1711,7 +1724,7 @@ export function createStage(canvas, opts = {}) {
       isPlayer, isCat: kind === 'cat', isItem, faceVel: isPlayer || kind === 'cat' || kind === 'robot',
       x: 0, y: 0, z: 0, vx: 0, vz: 0, pvx: 0, pvz: 0, yaw: 0, spin: 0, spinRate: 0, age: 0, placed: false, fresh: false, gone: 0, seen: true, lift: 0, hitT: -9,
       surprised: 0, glint: 0, hits: 0, sil: false, hn, st: { speed: 0, surprised: 0, spin: 0 },
-      vis: isPlayer ? T.visPlayer : kind === 'cat' ? T.visCat : isItem ? itemVis(bk) : SMALL_KIND[kind] && r0 < T.smallR ? clamp(T.smallR / r0, 1, T.smallMax) : 1,
+      vis: isPlayer ? T.visPlayer : kind === 'cat' ? T.visCat : isItem ? itemVis(bk) : SMALL_KIND[kind] && r0 < T.smallR ? clamp(T.smallR / r0, 1, T.smallMax) : PIN_KIND[kind] ? T.pinVis : 1,
     };
     r.small = (isItem || !!SMALL_KIND[kind]) && r.vis > 1.05;
     const bb = bk && bk.geo ? bk.geo.boundingBox : null;
@@ -1802,6 +1815,30 @@ export function createStage(canvas, opts = {}) {
     r.root.position.set(r.x, r.y + r.lift + lift, r.z);
     r.root.scale.set(sc * (1 + T.stretch * ln + 0.7 * q + ds), sc * (1 - T.stretch * 0.6 * ln - q - 0.4 * ds), sc * (1 - T.stretch * 0.3 * ln + 0.7 * q - 0.3 * ds));
   }
+  const _hb = new THREE.Box3(), _hc = new THREE.Vector3();
+  function makeHandItem(id) {
+    const g = new THREE.Group();
+    let m = null;
+    try { m = MODELS.createItem(id); } catch (err) { console.warn('[stage] 手の持ち物を作れなかった', id, err); }
+    if (!m) return g;
+    _hb.setFromObject(m); _hb.getCenter(_hc);
+    m.position.set(-_hc.x, -_hc.y, -_hc.z);
+    m.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.layers.enable(2); if (!o.material.transparent) o.renderOrder = 2; } });
+    const len = Math.max(_hb.max.x - _hb.min.x, _hb.max.z - _hb.min.z, 0.02);
+    g.add(m); g.scale.setScalar(T.holdScale * clamp(T.itemMinLen / len, 1, T.itemVisMax));
+    return g;
+  }
+  function setHand(r, id) {
+    if (r.handId === id) return;
+    if (r.handObj) r.handObj.visible = false;
+    r.handId = id; r.handObj = null;
+    const hand = id && r.obj ? r.obj.userData.hand : null;
+    if (!hand) return;
+    if (!r.handItems) r.handItems = {};
+    let o = r.handItems[id];
+    if (!o) { o = makeHandItem(id); r.handItems[id] = o; hand.add(o); }
+    o.visible = true; r.handObj = o;
+  }
   function removeRec(r) {
     bodyRoot.remove(r.root);
     if (r.inst >= 0) { batch.deleteInstance(r.inst); r.inst = -1; if (--batchLive <= 0) batch.visible = false; }
@@ -1865,8 +1902,11 @@ export function createStage(canvas, opts = {}) {
         const dv = Math.hypot(r.vx - r.pvx, r.vz - r.pvz);
         if (dv > 0.3 && r.age > 0.06 && time - r.hitT > 0.15) { spinHit(r, dv); hopHit(r, dv, r.vx - r.pvx, r.vz - r.pvz); }
       }
-      if (r.isPlayer && aimNow) r.yaw += angDiff(r.yaw, Math.atan2(-aimNow.dy, -aimNow.dx)) * (1 - Math.exp(-T.faceRate * rdt));
-      else if (r.faceVel) { if (sp > T.faceSpeed) r.yaw += angDiff(r.yaw, Math.atan2(r.vz, r.vx)) * (1 - Math.exp(-10 * dt)); }
+      if (r.isPlayer) {
+        const pm = f.player && f.player.mood, done = pm === 'happy' || pm === 'late';
+        const want = aimNow ? Math.atan2(aimNow.dy, aimNow.dx) : done ? T.doneYaw * Math.PI / 180 : r.faceT;
+        if (want != null) r.yaw += angDiff(r.yaw, want) * (1 - Math.exp(-(aimNow ? T.faceRate * rdt : (done ? T.doneTurnRate : T.turnRate) * dt)));
+      } else if (r.faceVel) { if (sp > T.faceSpeed) r.yaw += angDiff(r.yaw, Math.atan2(r.vz, r.vx)) * (1 - Math.exp(-10 * dt)); }
       else { r.spin += r.spinRate * dt; r.spinRate *= Math.exp(-(sp < 0.08 ? 2.5 : r.isItem ? 0.18 : 0.5) * dt); }
       const fy = house.floorY(r.x, r.z), sleeping = r.isPlayer && (f.player && f.player.mood ? f.player.mood === 'sleep' : f.phase === 'title');
       r.y = damp(r.y, fy, 18, dt);
@@ -1889,7 +1929,8 @@ export function createStage(canvas, opts = {}) {
         const p = f.player;
         stP.speed = sp; stP.mood = (p && p.mood) || (f.phase === 'title' ? 'sleep' : sp > 0.08 ? 'slide' : 'idle'); stP.kick = (p && p.kick) || 0;
         const hold = f.aim && f.phase !== 'done' ? itemId(f.aim.item) : null;
-        if (aimNow) { stAim.ang = angDiff(r.yaw, Math.atan2(-aimNow.dy, -aimNow.dx)); stAim.power = aimNow.power; stP.aim = stAim; } else stP.aim = null;
+        if (aimNow) { stAim.ang = angDiff(r.yaw, Math.atan2(aimNow.dy, aimNow.dx)); stAim.power = aimNow.power; stP.aim = stAim; } else stP.aim = null;
+        setHand(r, aimNow && aimNow.inv ? hold : null);
         stP.move = sp > T.faceSpeed ? angDiff(r.yaw, Math.atan2(r.vz, r.vx)) : 0;
         if (r.api) { if (r.api.setRando) r.api.setRando((!p || p.rando !== false) && hold !== 'rando'); if (r.api.anim) r.api.anim(worldT, dt, stP); }
         playerX = r.x; playerZ = r.z; playerSpeed = sp; playerRec = r;
@@ -1919,10 +1960,11 @@ export function createStage(canvas, opts = {}) {
     if (!g) { if (ghost) ghost.root.visible = false; return; }
     ensureGhost();
     const sp = Math.hypot(g.vx, g.vy), fy = house.floorY(g.x, g.y);
-    if (sp > T.faceSpeed) ghost.yaw += angDiff(ghost.yaw, Math.atan2(g.vy, g.vx)) * (1 - Math.exp(-10 * dt));
+    if (g.face != null) ghost.yaw += angDiff(ghost.yaw, g.face) * (1 - Math.exp(-T.turnRate * dt));
+    else ghost.yaw = Math.PI / 2;
     ghost.y = damp(ghost.y, fy, 18, dt);
     ghost.root.visible = true; ghost.root.position.set(g.x, ghost.y, g.y); ghost.root.rotation.y = -ghost.yaw;
-    stG.speed = sp; stG.mood = sp > 0.08 ? 'slide' : 'idle';
+    stG.speed = sp; stG.mood = sp > 0.08 ? 'slide' : 'idle'; stG.move = sp > T.faceSpeed ? angDiff(ghost.yaw, Math.atan2(g.vy, g.vx)) : 0;
     if (ghost.api && ghost.api.anim) ghost.api.anim(worldT, dt, stG);
     blob(g.x, fy + 0.004, g.y, 0.3, 0.25);
   }
@@ -2103,8 +2145,9 @@ export function createStage(canvas, opts = {}) {
     dA.array[c] = kind * 2 + clamp(alpha, 0, 1); dDir.array[c * 3] = dx; dDir.array[c * 3 + 1] = dz; dDir.array[c * 3 + 2] = st;
     return c + 1;
   }
+  const dotRM = () => (T.aimPath ? Math.max(T.dotR, T.dotMinPx / pxPerM) : Math.max(T.arcR, T.arcMinPx / pxPerM));
   function weakRing(fy, pr) {
-    const rM = Math.max(T.dotR, T.dotMinPx / pxPerM);
+    const rM = dotRM();
     dot(0, playerX, fy + 0.02, playerZ, pr * T.weakRing / (1.28 * rM), 3, 0.85);
     return 1;
   }
@@ -2146,6 +2189,30 @@ export function createStage(canvas, opts = {}) {
     dotMat.uniforms.uCol.value.set(cBlue[0], cBlue[1], cBlue[2]); dotMat.uniforms.uSize.value.set(rM, cssW / (pxPerM * bufW));
     return c;
   }
+  const arcU = new Float32Array(33), arcS = new Float32Array(33), _ap = { x: 0, y: 0 }, _ah = { x: 0, y: 0 };
+  const lastArc = { k: 0, sx: 0, sz: 0, dx: 0, dz: 1, L: 0, H: 0, y0: 0, fy: 0 };
+  const cArc = srgb(T.arcCol);
+  function drawArc(c, sx, sz, dx, dz, L, H, y0, fy, alpha) {
+    if (L < 0.05 || alpha < 0.01) return c;
+    const N = 32, ay = (u) => fy + y0 * (1 - u) + 4 * H * u * (1 - u) + 0.02 * u;
+    let total = 0; arcU[0] = 0; arcS[0] = 0;
+    for (let i = 1; i <= N; i++) { const u0 = (i - 1) / N, u1 = i / N; total += Math.hypot(L / N, ay(u1) - ay(u0)); arcU[i] = u1; arcS[i] = total; }
+    const gap = Math.max(T.arcGap, T.arcGapPx / pxPerM), cap = T.dotMax - 2;
+    let pr = 0, hx = 0, hy = 0;
+    if (playerRec) { pr = playerRec.r * playerRec.vis * pxPerM * 1.05; project(playerX, playerZ, playerRec.y + playerRec.lift + playerRec.h * playerRec.vis * 0.55, _ah); hx = _ah.x; hy = _ah.y; }
+    let j = 1;
+    for (let s = (time * T.arcFlow) % gap; s < total - gap * 0.35 && c < cap; s += gap) {
+      while (j < N && arcS[j] < s) j++;
+      const k = (s - arcS[j - 1]) / Math.max(1e-6, arcS[j] - arcS[j - 1]), u = arcU[j - 1] + (arcU[j] - arcU[j - 1]) * k;
+      const x = sx + dx * L * u, z = sz + dz * L * u, y = ay(u);
+      if (playerRec) { project(x, z, y, _ap); if (Math.hypot(_ap.x - hx, (_ap.y - hy) * 0.8) < pr * 1.15) continue; }
+      const al = alpha * smooth(0, gap * 0.8, s) * (1 - 0.25 * u);
+      c = dot(c, x, y, z, (1 - 0.12 * u) * (1 + T.arcTop * 4 * u * (1 - u)), 0, al);
+    }
+    const lx = sx + dx * L, lz = sz + dz * L;
+    c = dot(c, lx, house.floorY(lx, lz) + 0.024, lz, T.arcLand, 1, 0.9 * alpha);
+    return c;
+  }
   function updateOverlay(f, rdt, wdt) {
     sprN = 0;
     const a = f.aim, aiming = !!(a && playerRec && f.phase !== 'done'), on = aiming && !!a.path && a.n > 1;
@@ -2159,11 +2226,8 @@ export function createStage(canvas, opts = {}) {
       s.item = typeof a.item === 'number' ? a.item : Math.max(0, ITEM_IDS.indexOf(a.item));
       const show = 1 - s.slack;
       if (s.inv) {
-        const ts = Math.max(T.tossSize, T.tossMinPx / pxPerM), want = pr + T.tossGap + ts * 0.45 + headExtra(a.dx, a.dy), t = reachFit(a.dx, a.dy, fy, want + ts * 0.5, 4);
-        s.ts = ts; s.td = t < 1 ? Math.max((want + ts * 0.5) * t - ts * 0.5, pr * 0.3) : want; s.st = 0; s.len = 0;
-        bandMesh.visible = false;
-        const len = Math.max(lerp(T.tossLen[0], T.tossLen[1], pw), lerp(T.tossMinLenPx[0], T.tossMinLenPx[1], pw) / pxPerM), w = Math.max(T.tossW, T.tossMinW / pxPerM);
-        drawToss(playerX + a.dx * s.td, playerZ + a.dy * s.td, fy, a.dx, a.dy, ts * 0.52, len, w, show * show);
+        s.ts = 0; s.td = 0; s.st = 0; s.len = 0;
+        bandMesh.visible = false; arrowMesh.visible = false;
       } else {
         const ts = Math.max(T.tipSize, T.tipMinPx / pxPerM), pad = ts * pxPerM * 0.6 + 4;
         s.ts = ts; s.st = pr * 0.62 + headExtra(a.dx, a.dy);
@@ -2175,15 +2239,23 @@ export function createStage(canvas, opts = {}) {
         arrowMesh.visible = false;
       }
       s.tx = playerX + a.dx * s.td; s.tz = playerZ + a.dy * s.td; s.ty = fy + 0.04;
-      drawTip(s.tx, s.tz, s.ty, s.ts, a.dx, a.dy, show);
+      drawTip(s.tx, s.tz, s.ty, s.ts, a.dx, a.dy, s.inv ? 0 : show);
       if (!on) dots = weakRing(fy, pr);
+      else if (T.arcOn) {
+        const st = s.inv ? pr + 0.06 + headExtra(a.dx, a.dy) : s.td + s.ts * 0.5, sx = playerX + a.dx * st, sz = playerZ + a.dy * st;
+        let L = lerp(T.arcLen[0], T.arcLen[1], pw);
+        const m = T.arcWall, lim = (p, d, lo, hi) => (d > 1e-4 ? (hi - p) / d : d < -1e-4 ? (lo - p) / d : 1e9);
+        L = Math.max(0, Math.min(L, lim(sx, a.dx, m, house.W - m), lim(sz, a.dy, m, house.H - m)));
+        const la = lastArc; la.k = 1; la.sx = sx; la.sz = sz; la.dx = a.dx; la.dz = a.dy; la.L = L; la.H = lerp(T.arcH[0], T.arcH[1], pw) * clamp(L / T.arcLen[0], 0.4, 1); la.y0 = s.inv ? T.arcY0 : 0.06; la.fy = fy;
+        dots = drawArc(dots, sx, sz, a.dx, a.dy, L, la.H, la.y0, fy, 1);
+      }
     } else {
       if (s.on) { s.on = false; s.t = 0; s.w = 0; s.snap = time - throwT < 0.2; if (s.snap) s.slack = 0; }
       s.t += rdt; s.w += wdt;
       arrowMesh.visible = false;
       if (!playerRec) { bandMesh.visible = false; tipMesh.visible = false; }
       else if (s.snap) {
-        drawTip(s.tx, s.tz, s.ty, s.ts, s.dx, s.dz, fly.id != null ? 1 : 0);
+        drawTip(s.tx, s.tz, s.ty, s.ts, s.dx, s.dz, fly.id != null && !s.inv ? 1 : 0);
         if (!s.inv) { const kb = clamp(s.w / T.snapSec, 0, 1); drawBand(playerX, playerZ, fy, s.dx, s.dz, s.st, s.len * (1 - kb), 0, 1 - kb * kb); }
         else bandMesh.visible = false;
       } else {
@@ -2191,13 +2263,18 @@ export function createStage(canvas, opts = {}) {
         if (k < 1) {
           const len = s.len * (1 - 0.3 * k), td = s.inv ? s.td : s.st + len + s.ts * 0.42;
           if (!s.inv) drawBand(playerX, playerZ, fy, s.dx, s.dz, s.st, len, Math.max(s.slack, k), 1 - k); else bandMesh.visible = false;
-          drawTip(playerX + s.dx * td, playerZ + s.dz * td, s.ty, s.ts, s.dx, s.dz, (1 - k) * (1 - s.slack));
+          drawTip(playerX + s.dx * td, playerZ + s.dz * td, s.ty, s.ts, s.dx, s.dz, s.inv ? 0 : (1 - k) * (1 - s.slack));
         } else { bandMesh.visible = false; tipMesh.visible = false; s.slack = 0; }
       }
     }
+    if (!aiming && lastArc.k > 0) {
+      lastArc.k = Math.max(0, lastArc.k - rdt / T.arcFadeSec);
+      const la = lastArc; dots = drawArc(dots, la.sx, la.sz, la.dx, la.dz, la.L, la.H, la.y0, la.fy, la.k * la.k);
+    } else if (aiming && !on) lastArc.k = 0;
+    dotMat.uniforms.uCol.value.set(cArc[0], cArc[1], cArc[2]); dotMat.uniforms.uSize.value.set(dotRM(), cssW / (pxPerM * bufW));
     if (on) { lastPath.path = a.path; lastPath.n = a.n; lastPath.k = 1; }
     else if (lastPath.k > 0) lastPath.k = aiming ? 0 : Math.max(0, lastPath.k - rdt / 0.22);
-    if (lastPath.k > 0 && lastPath.path && lastPath.n > 1 && playerRec) {
+    if (T.aimPath && lastPath.k > 0 && lastPath.path && lastPath.n > 1 && playerRec) {
       const path = lastPath.path, n = lastPath.n, ex = path[n * 2 - 2], ez = path[n * 2 - 1];
       let ux = 0, uz = 0;
       for (let i = n - 1; i > 0; i--) { const ddx = path[i * 2] - path[i * 2 - 2], ddz = path[i * 2 + 1] - path[i * 2 - 1]; if (ddx * ddx + ddz * ddz > 1e-6) { ux = ddx; uz = ddz; break; } }
@@ -2279,18 +2356,26 @@ export function createStage(canvas, opts = {}) {
   const words = [];
   let wordT = -9, lineAcc = 0, partLeft = 0;
   const strike = { t0: -99, n: 0, at: 0.3 }, tail = { id: null, w: 9, pw: 0, on: false, px: 0, pz: 0 }, camKick = { x: 0, y: 0 };
-  const flash = { t0: -9, a: 0, x: 0.5, y: 0.5 }, zoomP = { t0: -9, a: 0, x: 0, z: 0 }, boom = { t0: -99, key: '', x: 0, y: 0, z: 0, px: 40, k: 1, rot: 0 };
+  const flash = { t0: -9, a: 0, x: 0.5, y: 0.5 }, zoomP = { t0: -9, a: 0, x: 0, z: 0, up: 0.05, hold: 0, back: 0.3 }, boom = { t0: -99, key: '', x: 0, y: 0, z: 0, px: 40, k: 1, rot: 0 };
   function kickShake(a) { shake = Math.max(shake, a); }
   function flashK() { const t = (time - flash.t0) / T.blastFlashSec; return t < 0 || t >= 1 ? 0 : flash.a * (t < 0.12 ? t / 0.12 : 1 - smooth(0.12, 1, t)); }
-  function zoomK() { const t = time - zoomP.t0, up = T.blastZoomSec[0]; if (t < 0 || zoomP.a <= 0) return 0; const k = t < up ? t / up : 1 - (t - up) / T.blastZoomSec[1]; return k <= 0 ? 0 : zoomP.a * k * k * (3 - 2 * k); }
+  function zoomK() {
+    const t = time - zoomP.t0; if (t < 0 || zoomP.a <= 0) return 0;
+    const k = t < zoomP.up ? t / zoomP.up : t < zoomP.up + zoomP.hold ? 1 : 1 - (t - zoomP.up - zoomP.hold) / zoomP.back;
+    return k <= 0 ? 0 : zoomP.a * k * k * (3 - 2 * k);
+  }
+  function zoomPunch(a, x, z, sec) {
+    if (!(a > 0) || a < zoomK()) return;
+    zoomP.a = a; zoomP.t0 = time; zoomP.x = x; zoomP.z = z; zoomP.up = sec[0]; zoomP.hold = sec[1]; zoomP.back = sec[2];
+  }
   function resetFx() {
-    pN = 0; goalEmit = 0; stuckT0 = -99; shake = 0; sling.on = false; sling.t = 9; sling.w = 9; sling.slack = 0; fly.id = null; rel.id = null; lastPath.k = 0;
+    pN = 0; goalEmit = 0; stuckT0 = -99; shake = 0; sling.on = false; sling.t = 9; sling.w = 9; sling.slack = 0; fly.id = null; rel.id = null; lastPath.k = 0; lastArc.k = 0;
     mood.late = mood.goal = mood.stuck = mood.lateT = mood.goalT = mood.stuckT = 0;
     for (const b of bangs) b.id = null;
     words.length = 0; wordT = -9; strike.t0 = -99; tail.id = null; camKick.x = camKick.y = 0;
     flash.a = 0; zoomP.a = 0; boom.t0 = -99; postU.uFlash.value.z = 0; echo.w = 9;
     if (dest) { dest.k = 0; dest.root.visible = false; }
-    for (const r of recs) { r.hy = 0; r.hvy = 0; r.tAng = 0; r.tVel = 0; r.tumble = false; r.sq = 0; r.sqv = 0; r.dash = 0; }
+    for (const r of recs) { r.hy = 0; r.hvy = 0; r.tAng = 0; r.tVel = 0; r.tumble = false; r.sq = 0; r.sqv = 0; r.dash = 0; r.faceT = null; }
   }
   function matBurst(x, y0, z, v, ra, rb) {
     const k = logK(v, T.hopV), list = [];
@@ -2300,15 +2385,16 @@ export function createStage(canvas, opts = {}) {
     if (n <= 0) return;
     partLeft -= n * list.length;
     pFloor = y0 + 0.012; pReal = 1;
+    const ps = T.partScale;
     for (const r of list) {
       const m = MATFX[r.kind] || MATFX_DEF, ox = r.x - x, oz = r.z - z, ol = Math.hypot(ox, oz) || 1, sp = lerp(T.partV[0], T.partV[1], k);
       for (let i = 0; i < n; i++) {
         const c = m.c[i % m.c.length], a = rnd() * TAU, f = sp * (0.45 + 0.75 * rnd()), bx = ox / ol * 0.6, bz = oz / ol * 0.6;
         const vx = (Math.cos(a) + bx) * f, vz = (Math.sin(a) + bz) * f, vy = (1.4 + 2.2 * rnd()) * (0.5 + 0.7 * k), y = y0 + 0.12 + rnd() * 0.12;
-        if (m.k === 5) emit(5, x, y, z, vx * 0.8, vy, vz * 0.8, 0.8 + rnd() * 0.5, 0.034 + rnd() * 0.014, 0.03, c[0], c[1], c[2], 1, 0, rnd() * TAU, (rnd() - 0.5) * 16, 1.4, 7.5, 0, 0, 1, 0);
-        else if (m.k === 6) emit(6, x, y, z, vx, vy * 1.1, vz, 0.42 + rnd() * 0.3, 0.02 + rnd() * 0.012, 0.014, c[0], c[1], c[2], 0.95, 0.25, 0, 0, 0.6, 10, 0, 0, 1, 0);
-        else if (m.k === 7) emit(7, x, y, z, vx * 0.5, vy * 0.45, vz * 0.5, 0.4 + rnd() * 0.25, 0.022 + rnd() * 0.012, 0.034 + rnd() * 0.014, c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, 0.8, 0, 0, 0, 3.5, 1.6, 0, 0, 1, 0);
-        else emit(1, x, y, z, vx * 0.6, vy * 0.6, vz * 0.6, 0.35 + rnd() * 0.3, 0.05 + rnd() * 0.04, 0.01, c[0], c[1], c[2], 1, 1, rnd() * TAU, (rnd() - 0.5) * 6, 3, 2.2, 0, 0, 1, 0);
+        if (m.k === 5) emit(5, x, y, z, vx * 0.8, vy, vz * 0.8, 0.8 + rnd() * 0.5, (0.034 + rnd() * 0.014) * ps, 0.03 * ps, c[0], c[1], c[2], 1, 0, rnd() * TAU, (rnd() - 0.5) * 16, 1.4, 7.5, 0, 0, 1, 0);
+        else if (m.k === 6) emit(6, x, y, z, vx, vy * 1.1, vz, 0.42 + rnd() * 0.3, (0.02 + rnd() * 0.012) * ps, 0.014 * ps, c[0], c[1], c[2], 0.95, 0.25, 0, 0, 0.6, 10, 0, 0, 1, 0);
+        else if (m.k === 7) emit(7, x, y, z, vx * 0.5, vy * 0.45, vz * 0.5, 0.4 + rnd() * 0.25, (0.022 + rnd() * 0.012) * ps, (0.034 + rnd() * 0.014) * ps, c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, 0.8, 0, 0, 0, 3.5, 1.6, 0, 0, 1, 0);
+        else emit(1, x, y, z, vx * 0.6, vy * 0.6, vz * 0.6, 0.35 + rnd() * 0.3, (0.05 + rnd() * 0.04) * ps, 0.01 * ps, c[0], c[1], c[2], 1, 1, rnd() * TAU, (rnd() - 0.5) * 6, 3, 2.2, 0, 0, 1, 0);
       }
     }
     pFloor = -99; pReal = 0;
@@ -2356,7 +2442,7 @@ export function createStage(canvas, opts = {}) {
       for (const r of [ra, rb]) if (r && r.placed) { spinHit(r, v); hopHit(r, v, r.x - p.x, r.z - p.y); }
       matBurst(p.x, y0, p.y, v, ra, rb);
       const pl = ra && ra.isPlayer ? ra : rb && rb.isPlayer ? rb : null, other = pl === ra ? rb : ra;
-      if (pl && v >= T.squashV && (!other || heavy)) { pl.sq = Math.max(pl.sq, clamp(v / 4, 0.35, 1)); pl.sqv = 0; kickShake(T.shakeWall * clamp(v / 3.5, 0.3, 1)); }
+      if (pl && v >= T.squashV && (!other || heavy)) { pl.sq = Math.max(pl.sq, clamp(v / 4, 0.35, 1)); pl.sqv = 0; kickShake(T.shakeWall * clamp(v / 3.5, 0.3, 1)); zoomPunch(T.wallZoom * clamp(v / 3.5, 0.3, 1), p.x, p.y, T.wallZoomSec); }
       word(p.x, y0, p.y, v, ra, rb, heavy);
     } else if (name === 'strike' || name === 'combo') {
       const nn = Math.max(1, p.n | 0), x = p.x != null ? p.x : playerX, z = p.y != null ? p.y : playerZ, y0 = house.floorY(x, z);
@@ -2369,7 +2455,7 @@ export function createStage(canvas, opts = {}) {
       emit(4, x, y0 + 0.01, z, 0, 0, 0, 0.55, 0.2, Math.min(1.9, 1.1 + nn * 0.05), 2.2, 1.9, 1.3, 0.3, 1, 0, 0, 0, 0, 1, 0, 1, 0);
       pReal = 0;
       if (name === 'strike') {
-        strike.t0 = time; strike.n = nn; kickShake(T.shakeStrike * clamp(nn / 6, 0.6, 1.2));
+        strike.t0 = time; strike.n = nn; kickShake(T.shakeStrike * clamp(nn / 6, 0.6, 1.2)); zoomPunch(T.strikeZoom * clamp(nn / 6, 0.7, 1.3), x, z, T.strikeZoomSec);
         if (time - boom.t0 < T.blastWordSec - 0.2) boom.t0 = time - (T.blastWordSec - 0.2);
         toScreen(playerX, house.floorY(playerX, playerZ), playerZ);
         strike.at = (scr.y - insets.top) / Math.max(1, cssH - insets.top - insets.bottom) > 0.5 ? T.strikeAt[0] : T.strikeAt[1];
@@ -2377,7 +2463,8 @@ export function createStage(canvas, opts = {}) {
       else { words.push({ key: 'ko', n: nn, t0: time, x, y: y0 + 0.3, z, px: T.comboPx, rot: (rnd() - 0.5) * 0.2, sec: 0.95 }); kickShake(T.shakeHit * 0.6); }
     } else if (name === 'throw') {
       const dx = p.dx || 0, dz = p.dy || 0, ux = -dx, uz = -dz;
-      if (sling.on || sling.t < 0.1) {
+      if (playerRec) playerRec.faceT = Math.atan2(dz, dx);
+      if ((sling.on || sling.t < 0.1) && !sling.inv) {
         fly.id = p.id != null ? p.id : null; fly.ox = p.x; fly.oz = p.y; fly.dx = dx; fly.dz = dz; fly.dist = sling.td; fly.w = 0;
         if (!sling.on && !sling.snap) { sling.snap = true; sling.slack = 0; sling.w = 0; }
       } else fly.id = null;
@@ -2399,7 +2486,7 @@ export function createStage(canvas, opts = {}) {
       }
       if (playerRec) {
         playerRec.dash = 0.55 + 0.45 * pw;
-        ensureDest(); echo.x = p.x; echo.z = p.y; echo.yaw = Math.atan2(uz, ux); echo.w = 0; echo.a = 0.6 + 0.4 * pw;
+        ensureDest(); echo.x = p.x; echo.z = p.y; echo.yaw = Math.atan2(dz, dx); echo.w = 0; echo.a = 0.6 + 0.4 * pw;
       }
       if (r && r.isItem) r.spinRate = Math.sign(r.spinRate || 1) * T.itemSpin * (0.6 + 0.8 * pw);
       kickShake(T.shakeThrow * pw);
@@ -2435,7 +2522,7 @@ export function createStage(canvas, opts = {}) {
       emit(0, x, y0 + 0.25, z, 0, 0, 0, 0.16, 0.25 + 0.3 * k * Math.sqrt(R), 0.45 + 0.4 * k * Math.sqrt(R), 2.4, 1.9, 1.2, 0.75, 1, 0, 0, 0, 0, 0, 0, 1, 0);
       pReal = 0;
       kickShake(T.blastShake * k15);
-      zoomP.a = Math.max(zoomK(), T.blastZoom * k15); zoomP.t0 = time; zoomP.x = x; zoomP.z = z;
+      zoomPunch(T.blastZoom * k15, x, z, T.blastZoomSec);
       const wk = T.blastWordK, key = k >= wk[0] ? BOOMS[k >= wk[2] ? 0 : k >= wk[1] ? 1 : 2][0] : null;
       if (key && !crash) for (let i = words.length - 1; i >= 0; i--) if (words[i].c && time - words[i].t0 < 0.1) words.splice(i, 1);
       if (key && (time - boom.t0 > 0.25 || BOOMS.findIndex((b) => b[0] === key) <= BOOMS.findIndex((b) => b[0] === boom.key))) {
@@ -2802,13 +2889,13 @@ export function createStage(canvas, opts = {}) {
     trailMesh.visible = ringMesh.visible = blobMesh.visible = true; blobGeo.instanceCount = Math.max(1, bc);
     if (!tv) trailGeo.setDrawRange(0, 6);
     warming = true; shoot(w, h, mode, null); warming = false;
-    const ovm = [dotMesh, arrowMesh, bandMesh, tipMesh, sprMesh], vis = [dotMesh.visible, arrowMesh.visible, bandMesh.visible, tipMesh.visible, sprMesh.visible], dc = dotGeo.instanceCount, sc = sprGeo.instanceCount, aa = arrowMat.uniforms.uC.value.z, ta = tipMat.uniforms.uAlpha.value;
+    const ovm = [dotMesh, arrowMesh, bandMesh, tipMesh, sprMesh], vis = [dotMesh.visible, arrowMesh.visible, bandMesh.visible, tipMesh.visible, sprMesh.visible], dc = dotGeo.instanceCount, sc = sprGeo.instanceCount, aa = arrowMat.uniforms.uC.value.z, ta = tipMat.uniforms.uAlpha.value, ba = bandMat.uniforms.uC.value.z;
     for (const m of ovm) m.visible = true;
     dotGeo.instanceCount = 1; dA.array[0] = 0; dA.needsUpdate = true; sprGeo.instanceCount = 1; sCol.array[3] = 0; sCol.needsUpdate = true;
     arrowMat.uniforms.uC.value.z = 0; tipMat.uniforms.uAlpha.value = 0; bandMat.uniforms.uC.value.z = 0; tipMesh.visible = !!rtMask;
     renderer.setRenderTarget(null); renderer.autoClear = false; renderer.render(overlay, cam); renderer.autoClear = true;
     for (let i = 0; i < ovm.length; i++) ovm[i].visible = vis[i];
-    dotGeo.instanceCount = dc; sprGeo.instanceCount = sc; arrowMat.uniforms.uC.value.z = aa; tipMat.uniforms.uAlpha.value = ta;
+    dotGeo.instanceCount = dc; sprGeo.instanceCount = sc; arrowMat.uniforms.uC.value.z = aa; tipMat.uniforms.uAlpha.value = ta; bandMat.uniforms.uC.value.z = ba;
     ghost.root.visible = gv; dest.root.visible = dv; echo.root.visible = ev; trailMesh.visible = tv; ringMesh.visible = rv; blobMesh.visible = bv; blobGeo.instanceCount = bc;
     pN = pn; updateParticles(0, 0);
     for (const r of tmp) removeRec(r);

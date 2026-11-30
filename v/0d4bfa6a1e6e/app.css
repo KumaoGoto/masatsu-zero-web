@@ -1,6 +1,6 @@
-@font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-500.2fbe529a.woff") format("woff"); }
-@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-700.188ff671.woff") format("woff"); }
-@font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-900.939dd641.woff") format("woff"); }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-500.ec702718.woff") format("woff"); }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-700.bdc3952c.woff") format("woff"); }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: swap; src: url("../../fonts/zen-maru-gothic-900.2374f5a8.woff") format("woff"); }
 
 
 
@@ -889,6 +889,7 @@ body {
   background: radial-gradient(circle, #fff 2.3px, rgba(255, 255, 255, 0) 2.9px) 100% 50% / 12px 6px repeat-x;
   filter: drop-shadow(0 0 1.2px rgba(30, 39, 66, .55)); animation: coPath var(--co) linear infinite; }
 .coach[data-same] .co-path { left: 18px; transform-origin: 0 50%; background-position: 0 50%; }
+.co-rot > .co-path, .co-rot > .co-ghost { display: none; }
 .co-finger { left: -20px; top: -58px; width: 40px; height: 40px; border-radius: 50%; box-sizing: border-box;
   background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .9), rgba(255, 255, 255, .55) 60%, rgba(255, 255, 255, .68)); border: 2px solid #fff;
   box-shadow: 0 8px 16px -4px rgba(30, 39, 66, .55), 0 0 0 1.5px rgba(30, 39, 66, .3); animation: coFinger var(--co) linear infinite; }

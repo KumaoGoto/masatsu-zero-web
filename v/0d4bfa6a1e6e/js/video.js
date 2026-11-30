@@ -7,6 +7,7 @@ export const VIDEO = {
   bps: 3000000,
   house: { x: 28, y: 184, w: 664, h: 988, r: 40 },
   min: 6, max: 18,
+  minPad: 0.1,
   card: 1.4,
   cardFade: 0.28,
   lead: 0.35,
@@ -15,9 +16,10 @@ export const VIDEO = {
   capSec: 1.1,
 };
 const { INK, PAPER, SKY, MUTED } = COLORS;
-export function videoSpeed(runSec, outcome) {
+export function videoSpeed(runSec, outcome, extraSec = 0) {
   const body = VIDEO.max - VIDEO.card - VIDEO.lead - (outcome === 'out' ? VIDEO.endOut : VIDEO.endFail) - 0.2;
-  return Math.min(VIDEO.maxSpeed, Math.max(1, runSec / body));
+  const room = Math.max(1, body - Math.max(0, Number(extraSec) || 0));
+  return Math.min(VIDEO.maxSpeed, Math.max(1, runSec / room));
 }
 export function videoSupport(withAudio) {
   try {

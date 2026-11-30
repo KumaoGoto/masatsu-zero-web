@@ -111,8 +111,6 @@ function howtoPull(mode) {
   const l1x = same ? kx - 18 - w1 : kx + 20;
   const svg = `<svg class="ht-svg ht1 ${same ? 'ht1-same' : 'ht1-opp'}" viewBox="0 0 280 150" aria-hidden="true" focusable="false">${FLOOR(280, 150)}
       <path class="trail" d="M${kx} ${ky}H${gx}"/>
-      <path class="path-bg" d="M${kx + 22} ${ky}H${gx - 18}"/><path class="path" d="M${kx + 22} ${ky}H${gx - 18}"/>
-      <g class="ghost"><g transform="translate(${gx} ${ky})">${KID}</g></g>
       <path class="fl-bg" d="M${kx} ${fy}H${fx1}"/><path class="fl" d="M${kx} ${fy}H${fx1}"/>
       ${same ? '' : `<g class="sling"><circle class="post" cx="${kx}" cy="${ky - 19}" r="3.2"/><circle class="post" cx="${kx}" cy="${ky + 19}" r="3.2"/><path class="band-bg" d="M${kx} ${ky - 19}L${kx - 16} ${ky}L${kx} ${ky + 19}"/><path class="band" d="M${kx} ${ky - 19}L${kx - 16} ${ky}L${kx} ${ky + 19}"/></g>`}
       ${same ? `<g class="puff"><circle cx="${kx - 24}" cy="${ky - 6}" r="5"/><circle cx="${kx - 30}" cy="${ky + 5}" r="4"/><circle cx="${kx - 20}" cy="${ky + 8}" r="3.2"/></g>` : ''}

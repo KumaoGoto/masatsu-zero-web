@@ -60,14 +60,14 @@ const TUNE = {
   afterGain: 0.55,
   pinG: 1500,
   crashMin: 0.5,
-  crashFull: 8,
+  crashFull: 6,
   smashV: 0.8,
   stillV: 0.05,
   smashWinSec: 1.5,
   smashQuietSec: 0.3,
   strikeN: 5,
   comboN: 2,
-  stopMin: 0.04, stopMax: 0.09,
+  stopMin: 0.05, stopMax: 0.12,
   stopHitV: 1.8,
   stopHitFull: 5,
   stopPins: 3,
@@ -75,17 +75,17 @@ const TUNE = {
   stopGap: 0.6,
   throwSlow: 0.32,
   throwSlowSec: 0.2,
-  throwSlowBigSec: 0.35,
+  throwSlowBigSec: 0.42,
   throwSlowBack: 0.15,
   throwSlowRec: 0.6,
   blastVRef: 7.9,
   blastBig: 0.6,
-  blastStopMin: 0.06, blastStopMax: 0.1,
+  blastStopMin: 0.08, blastStopMax: 0.14,
   dashFull: 2.4,
   vibThrow: [8, 22], vibHit: [6, 18], vibGoal: [14, 70, 22],
-  vibBlast: [40, 80], vibBlastTail: [34, 16, 34, 16],
-  vibHeavy: [25, 40],
-  vibStrike: [12, 36, 12, 36, 14],
+  vibBlast: [60, 120], vibBlastTail: [40, 16, 40, 16, 30],
+  vibHeavy: [35, 60],
+  vibStrike: [16, 40, 16, 40, 24],
   vibHitFull: 2.0,
   hotFrac: 1 / 6,
   wakeIdleSec: 30,
@@ -174,7 +174,7 @@ let gPrevX = 0, gPrevY = 0;
 const pool = [];
 const fBodies = [];
 const aimF = { dx: 0, dy: 1, power: 0, item: 'kyoka', dv: 0, path: new Float32Array(200), n: 0 };
-const ghostF = { x: 0, y: 0, vx: 0, vy: 0 };
+const ghostF = { x: 0, y: 0, vx: 0, vy: 0, face: null };
 const trail = { pts: new Float32Array(TUNE.trailMax * 2), n: 0 };
 const f = { t: 0, dt: 0, bodies: fBodies, player: { rando: true, mood: 'sleep', kick: 0 }, aim: null, trail: null, ghost: null, timeLeft: LIMIT / 240, phase: 'title' };
 let trailEvery = TUNE.trailEvery;
@@ -210,6 +210,7 @@ const rp = {
   lead: 0,
   i: 0,
   t: 0,
+  t0: 0,
   rec: null,
   recording: false,
   began: false,
@@ -369,7 +370,7 @@ function setupGhost() {
   }
   if (!ghostOk.ok) return;
   ghostLog = b.log;
-  ghost = C.createState(layout);
+  ghost = C.createState(layout); ghostF.face = null;
   gPrevX = ghost.bodies[0].x; gPrevY = ghost.bodies[0].y;
 }
 function syncInventory() {
@@ -725,7 +726,7 @@ function pushTrail() {
 function stepGhost() {
   while (ghostI < ghostLog.length && ghostLog[ghostI][0] <= ghost.tick) {
     const e = ghostLog[ghostI++];
-    C.throwItem(ghost, e[1], e[2], e[3]);
+    if (C.throwItem(ghost, e[1], e[2], e[3])) ghostF.face = Math.atan2(C.DIRY[e[2]], C.DIRX[e[2]]);
   }
   gPrevX = ghost.bodies[0].x; gPrevY = ghost.bodies[0].y;
   C.step(ghost);
@@ -1063,14 +1064,13 @@ function regionInsets() {
 }
 function replayBegin(record) {
   rp.on = true; rp.recording = record;
-  rp.i = 0; rp.t = 0; rp.cardT = -1; rp.cap = -1; rp.capT = 9; rp.began = false; rp.left = -1;
+  rp.i = 0; rp.t = 0; rp.t0 = 0; rp.cardT = -1; rp.cap = -1; rp.capT = 9; rp.began = false; rp.left = -1;
   const secs = sum.ticks / 240;
   rp.extra = record ? slowExtra(endLog) : 0;
-  rp.speed = record ? videoSpeed(secs, sum.outcome) : rp.pick;
-  if (record && rp.speed > 1) rp.speed = videoSpeed(secs + rp.extra * rp.speed, sum.outcome);
+  rp.speed = record ? videoSpeed(secs, sum.outcome, rp.extra) : rp.pick;
   rp.lead = record ? VIDEO.lead : TUNE.replayLead;
   const body = VIDEO.lead + secs / rp.speed + rp.extra, end = sum.outcome === 'out' ? VIDEO.endOut : VIDEO.endFail;
-  rp.total = body + Math.max(end, VIDEO.min - VIDEO.card - body) + VIDEO.card;
+  rp.total = body + Math.max(end, VIDEO.min + VIDEO.minPad - VIDEO.card - body) + VIDEO.card;
   state = C.createState(layout);
   snapPrev(state, prevX, prevY);
   acc = 0; timeScale = 1; endT = 0; endOutcome = null; kick = 0; queued = null; ghost = null;
@@ -1125,7 +1125,7 @@ function replayEnded(outcome) {
   phase = 'replayEnd';
   endT = 0; endOutcome = outcome;
   const end = rp.recording ? (outcome === 'out' ? VIDEO.endOut : VIDEO.endFail) : (outcome === 'out' ? TUNE.resultOut : TUNE.resultFail);
-  resultDelay = Math.max(end, (rp.recording ? VIDEO.min - VIDEO.card : TUNE.replayMinSec) - rp.t);
+  resultDelay = Math.max(end, rp.recording ? VIDEO.min + VIDEO.minPad - VIDEO.card - (rp.t - rp.t0) : TUNE.replayMinSec - rp.t);
   if (outcome === 'out') { sfx.play('goal'); stage.fx('goal'); stage.setCamera('finish'); } else { sfx.play(outcome); stage.fx(outcome); }
   if (!rp.recording) ui.quiet(true);
 }
@@ -1199,7 +1199,7 @@ function recFrame() {
   } else c.a = 0;
   vf.card = rp.card; vf.cardA = rp.cardT < 0 ? 0 : clamp01(rp.cardT / VIDEO.cardFade);
   rec.frame(vf);
-  if (!rp.began) { rp.began = rec.begin(); if (!rp.began) { recordFail(); return; } }
+  if (!rp.began) { rp.began = rec.begin(); if (!rp.began) { recordFail(); return; } rp.t0 = rp.t; }
   const left = Math.max(0, Math.ceil(rp.total - rp.t));
   if (left !== rp.left) { rp.left = left; ui.setReplay({ chip: '録画中　のこり 約 ' + left + ' 秒' }); }
 }

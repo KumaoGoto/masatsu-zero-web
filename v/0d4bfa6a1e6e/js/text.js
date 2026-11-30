@@ -13,19 +13,19 @@ export const TRUTH = '歩けるのは、足と床のあいだに摩擦がある�
 export const HINTS = {
   first: '下で物を選んで、画面を指で引っぱって離す',
   after: 'ぶつかるまで止まれない。次の物で向きを変えよう',
-  ready: '行きたい方へ引っぱって離す',
+  ready: '引いて構えて、離すと投げる',
   readyOpp: '引っぱって離すと、反対へ飛び出す',
 };
 export const PULLS = { same: 'ロケット式（行きたい方へ引く）', opposite: 'パチンコ式（引いて離すと反対へ飛び出す）', mark: '標準', def: 'same' };
-export const PULL_NOTE = { same: '物を後ろに投げて、その反動で進む', opposite: '物は引いた向きへ飛び、自分は反対へ' };
+export const PULL_NOTE = { same: '引いた反対へ投げて、背中から飛ぶ', opposite: '物は引いた向きへ飛び、自分は反対へ' };
 export function pullMode(v) { return v === 'same' || v === 'opposite' ? v : PULLS.def; }
 export function readyHint(mode) { return pullMode(mode) === 'same' ? HINTS.ready : HINTS.readyOpp; }
 export const COACH = {
-  same: { main: '行きたい方へ引く', sub: '物を後ろに投げて進む' },
+  same: { main: '引いて、投げる', sub: '反動で、背中から飛ぶ' },
   opposite: { main: '引いた反対へ 飛び出す', sub: '物は引いた向きへ' },
 };
 export const HOWTO_PULL = {
-  same: { h: '行きたい方へ、引っぱって離す', p: '物を後ろに投げて、その反動で進む。', pull: '引く', item: '物は後ろへ', self: '前へ進む' },
+  same: { h: '引いて構えて、離すと投げる', p: '物を投げると、その反動で、背中から反対へ飛んでいく。', pull: '引く', item: '物を投げる', self: '背中から飛ぶ' },
   opposite: { h: '引っぱって離すと、反対へ飛び出す', p: '物は引いた向きへ飛び、その反動で、自分は反対へ飛び出す。', pull: '引く', item: '物は引いた向きへ', self: '反対へ飛び出す' },
 };
 export const FAIL = { title: 'この端末では絵を出せませんでした', sub: 'ブラウザを新しくするか、ほかの端末で開いてみてください。', button: '読み直す' };
