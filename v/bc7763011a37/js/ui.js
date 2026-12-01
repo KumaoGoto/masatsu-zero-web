@@ -27,6 +27,7 @@ const ICONS = {
   music: '<path d="M9 17.5V6.5l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   vibe: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
   ghost: '<path d="M6 20v-8.5a6 6 0 0 1 12 0V20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><path d="M10 11v1M14 11v1"/>',
+  view: '<path d="M2.6 12s3.4-5.8 9.4-5.8 9.4 5.8 9.4 5.8-3.4 5.8-9.4 5.8S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.6"/>',
   sparkle: '<path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
   cat: '<path d="M5 10.5L5.5 4l4 3.2a8 8 0 0 1 5 0l4-3.2.5 6.5a7.5 7.5 0 1 1-14 0z"/><path d="M9.5 12.5v1M14.5 12.5v1M11 16.2l1 .8 1-.8"/>',
   rando: '<path d="M6 11a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5z"/><path d="M6 12.5h12M12 12.5v3M9.5 6V4.5h5V6"/>',
@@ -364,6 +365,13 @@ function replayHTML() {
     <div class="rp-view" data-r="rpView"></div>
     <p class="rp-chip" role="status"><span class="rp-dot"></span><span data-r="rpChip"></span></p>
     <div class="rp-bar" data-r="rpBar">
+      <div class="rp-row rp-cam pe">
+        <div class="seg rp-camseg" role="radiogroup" aria-label="リプレイの見え方" data-r="rpCam">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="whole">家ぜんぶ</button>
+          <button type="button" role="radio" aria-checked="false" data-v="back">うしろから</button>
+        </div>
+      </div>
       <div class="rp-row rp-watch pe">
         <button type="button" class="btn-round rp-back" data-r="rpBack" aria-label="結果へもどる">${ic('back')}</button>
         <div class="seg rp-speed" role="radiogroup" aria-label="リプレイの速さ" data-r="rpSpeed">
@@ -439,6 +447,14 @@ function settingsHTML() {
       <div class="set-block">
         <p class="set-cap" id="nf-s-inv-l">引く向き</p>
         <div class="choice" role="radiogroup" aria-labelledby="nf-s-inv-l" data-r="s_pull">${modes.map(opt).join('')}
+        </div>
+      </div>
+      <div class="set-block">
+        <p class="set-cap" id="nf-s-pv-l">${ic('view')}遊ぶ画面の見え方<small>うしろからは試作</small></p>
+        <div class="seg seg2" role="radiogroup" aria-labelledby="nf-s-pv-l" data-r="s_pview">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="whole">家ぜんぶ</button>
+          <button type="button" role="radio" aria-checked="false" data-v="back">うしろから</button>
         </div>
       </div>
       <div class="set-group">${range('sfx', '効果音', 'sound')}${range('bgm', 'BGM', 'music')}</div>
@@ -829,6 +845,7 @@ export function createUI(handlers = {}) {
     setSwitch(R.s_vibe, !!settings.vibe);
     setSwitch(R.s_ghost, !!settings.ghost);
     setRadio(R.s_quality, settings.quality === 'high' || settings.quality === 'low' ? settings.quality : 'auto');
+    setRadio(R.s_pview, settings.pview === 'back' ? 'back' : 'whole');
     paintPull();
   }
   for (const k of ['sfx', 'bgm']) {
@@ -853,9 +870,11 @@ export function createUI(handlers = {}) {
   }
   radioGroup(R.s_pull, (v) => { settings.pull = pullMode(v); paintPull(); call('onSetting', 'pull', settings.pull); });
   radioGroup(R.s_quality, (v) => { settings.quality = v; setRadio(R.s_quality, v); call('onSetting', 'quality', v); });
+  radioGroup(R.s_pview, (v) => { settings.pview = v === 'back' ? 'back' : 'whole'; setRadio(R.s_pview, settings.pview); call('onSetting', 'pview', settings.pview); });
   function setReplay(o = {}) {
     if (o.mode) { layers.replay.dataset.mode = o.mode; root.dataset.rp = o.mode; }
     if (o.speed != null) setRadio(R.rpSpeed, o.speed);
+    if (o.cam != null) setRadio(R.rpCam, o.cam === 'back' ? 'back' : 'whole');
     if (o.label != null) R.hReplayV.textContent = o.label;
     if (o.canRecord != null) R.rpRec.hidden = !o.canRecord;
     if (o.canShare != null) R.rpShare.hidden = !o.canShare;
@@ -863,6 +882,7 @@ export function createUI(handlers = {}) {
     if ('view' in o) { R.rpView.replaceChildren(); if (o.view && o.view.nodeType === 1) R.rpView.appendChild(o.view); }
   }
   radioGroup(R.rpSpeed, (v) => { setRadio(R.rpSpeed, v); call('onReplaySpeed', +v); });
+  radioGroup(R.rpCam, (v) => { setRadio(R.rpCam, v); call('onReplayView', v === 'back' ? 'back' : 'whole'); });
   const htPages = [...R.htPages.querySelectorAll('.ht-page')];
   const htDots = [...R.htDots.querySelectorAll('.dot')];
   let htCur = 0;

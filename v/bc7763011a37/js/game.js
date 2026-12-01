@@ -60,14 +60,14 @@ const TUNE = {
   afterGain: 0.55,
   pinG: 1500,
   crashMin: 0.5,
-  crashFull: 8,
+  crashFull: 6,
   smashV: 0.8,
   stillV: 0.05,
   smashWinSec: 1.5,
   smashQuietSec: 0.3,
   strikeN: 5,
   comboN: 2,
-  stopMin: 0.04, stopMax: 0.09,
+  stopMin: 0.05, stopMax: 0.12,
   stopHitV: 1.8,
   stopHitFull: 5,
   stopPins: 3,
@@ -75,24 +75,24 @@ const TUNE = {
   stopGap: 0.6,
   throwSlow: 0.32,
   throwSlowSec: 0.2,
-  throwSlowBigSec: 0.35,
+  throwSlowBigSec: 0.42,
   throwSlowBack: 0.15,
   throwSlowRec: 0.6,
   blastVRef: 7.9,
   blastBig: 0.6,
-  blastStopMin: 0.06, blastStopMax: 0.1,
+  blastStopMin: 0.08, blastStopMax: 0.14,
   dashFull: 2.4,
   vibThrow: [8, 22], vibHit: [6, 18], vibGoal: [14, 70, 22],
-  vibBlast: [40, 80], vibBlastTail: [34, 16, 34, 16],
-  vibHeavy: [25, 40],
-  vibStrike: [12, 36, 12, 36, 14],
+  vibBlast: [60, 120], vibBlastTail: [40, 16, 40, 16, 30],
+  vibHeavy: [35, 60],
+  vibStrike: [16, 40, 16, 40, 24],
   vibHitFull: 2.0,
   hotFrac: 1 / 6,
   wakeIdleSec: 30,
   dayCheckFrames: 120,
   volumeTick: 140,
 };
-const DEFAULT_SETTINGS = { sfx: 0.8, bgm: 0.6, vibe: true, ghost: true, pull: PULLS.def, quality: 'auto' };
+const DEFAULT_SETTINGS = { sfx: 0.8, bgm: 0.6, vibe: true, ghost: true, pull: PULLS.def, quality: 'auto', rview: 'whole', pview: 'whole' };
 const PULL_VER = 3;
 const C = window.NFCore;
 const LIMIT = C.CONFIG.LIMIT_TICKS;
@@ -126,7 +126,7 @@ function web(name, a, b) {
 }
 const NO_STAGE = {
   setLayout() {}, setBodies() {}, setInsets() {}, setAvoid() {}, setView() {}, resize() {}, setCamera() {}, render() {}, update() {}, draw() {}, fx() {},
-  ground() { return null; }, project() { return null; }, itemIcon() { return null; }, snapshot() { return null; }, warm() { return false; },
+  ground() { return null; }, aimDir() { return null; }, project() { return null; }, itemIcon() { return null; }, snapshot() { return null; }, warm() { return false; },
   setQuality() {}, stats() { return null; },
 };
 const NO_SFX = { unlock() {}, play() { return false; }, slide() {}, aim() {}, setVolume() {}, pause() {}, resume() {}, bgm() {}, state() { return 'none'; }, tap() { return null; }, untap() {} };
@@ -210,11 +210,13 @@ const rp = {
   lead: 0,
   i: 0,
   t: 0,
+  t0: 0,
   rec: null,
   recording: false,
   began: false,
   total: 0,
   extra: 0,
+  back: false,
   left: -1,
   region: null,
   card: null, cardT: -1,
@@ -254,6 +256,8 @@ function loadSettings() {
     vibe: typeof s.vibe === 'boolean' ? s.vibe : d.vibe, ghost: typeof s.ghost === 'boolean' ? s.ghost : d.ghost,
     pull: s.pullv === PULL_VER ? pullMode(s.pull) : d.pull,
     quality: s.quality === 'high' || s.quality === 'low' ? s.quality : 'auto',
+    rview: s.rview === 'back' ? 'back' : 'whole',
+    pview: s.pview === 'back' ? 'back' : 'whole',
   };
 }
 function readBest(id) {
@@ -423,6 +427,7 @@ function requestStart(L) {
 function begin(L, instant) {
   useLayout(L);
   resetRun();
+  playView();
   phase = 'intro';
   applyInsets();
   ui.screen('play');
@@ -453,6 +458,7 @@ function retry() {
   veil(false);
   if (storeDirty) reloadStore();
   resetRun();
+  playView();
   ui.screen('play');
   ui.hint(null); hintT = -1;
   if (from === 'ending' || from === 'result') { setInsets(ui.insets()); stage.setCamera('intro', FAST); }
@@ -527,10 +533,14 @@ function updateAim() {
   let dir = aim.dir;
   if (len >= TUNE.aimDead) {
     let gx = dx, gy = dy;
-    const a = stage.ground(st.x0, st.y0, gA), b = stage.ground(st.x, st.y, gB);
-    if (a && b) {
-      const ex = b.x - a.x, ey = b.y - a.y, el = ex * ex + ey * ey;
-      if (el > 1e-10 && el < 1e6) { gx = ex; gy = ey; }
+    const bd = stage.aimDir(dx, dy, gA);
+    if (bd) { gx = bd.x; gy = bd.y; }
+    else {
+      const a = stage.ground(st.x0, st.y0, gA), b = stage.ground(st.x, st.y, gB);
+      if (a && b) {
+        const ex = b.x - a.x, ey = b.y - a.y, el = ex * ex + ey * ey;
+        if (el > 1e-10 && el < 1e6) { gx = ex; gy = ey; }
+      }
     }
     if (settings.pull === 'same') { gx = -gx; gy = -gy; }
     dir = C.dirOf(gx, gy);
@@ -1053,7 +1063,7 @@ async function buildCard(id) {
 function replayOpen() {
   if (phase !== 'result' || !sum || !lastR || !Array.isArray(endLog) || !endLog.length) return;
   rp.pick = sum.ticks > LIMIT * TUNE.replayAuto2xFrac ? 2 : 1;
-  ui.setReplay({ mode: 'watch', speed: rp.pick, label: rp.pick > 1 ? rp.pick + '×' : '', canRecord: !!videoSupport(false), view: null, chip: '' });
+  ui.setReplay({ mode: 'watch', speed: rp.pick, label: rp.pick > 1 ? rp.pick + '×' : '', canRecord: !!videoSupport(false), view: null, chip: '', cam: settings.rview });
   ui.screen('replay');
   replayBegin(false);
 }
@@ -1061,16 +1071,27 @@ function regionInsets() {
   const h = window.innerHeight || 0, rg = rp.region = videoRegion(window.innerWidth || 0, h);
   return { top: Math.round(rg.y), bottom: Math.round(h - rg.y - rg.h) };
 }
+function firstYaw(log) { const e = log && log[0]; return e ? Math.atan2(C.DIRY[e[2]], C.DIRX[e[2]]) : Math.PI / 2; }
+function setReplayView(v) {
+  const m = v === 'back' ? 'back' : 'whole';
+  if (settings.rview !== m) setSetting('rview', m);
+  rp.back = m === 'back';
+  if (rp.on && !rp.recording && phase === 'replay') stage.setView(m, m === 'back' ? { yaw: null } : null);
+  ui.setReplay({ cam: m });
+}
+function playView() {
+  const b = settings.pview === 'back';
+  stage.setView(b ? 'back' : 'whole', b ? { yaw: Math.PI / 2 } : null);
+}
 function replayBegin(record) {
   rp.on = true; rp.recording = record;
-  rp.i = 0; rp.t = 0; rp.cardT = -1; rp.cap = -1; rp.capT = 9; rp.began = false; rp.left = -1;
+  rp.i = 0; rp.t = 0; rp.t0 = 0; rp.cardT = -1; rp.cap = -1; rp.capT = 9; rp.began = false; rp.left = -1;
   const secs = sum.ticks / 240;
   rp.extra = record ? slowExtra(endLog) : 0;
-  rp.speed = record ? videoSpeed(secs, sum.outcome) : rp.pick;
-  if (record && rp.speed > 1) rp.speed = videoSpeed(secs + rp.extra * rp.speed, sum.outcome);
+  rp.speed = record ? videoSpeed(secs, sum.outcome, rp.extra) : rp.pick;
   rp.lead = record ? VIDEO.lead : TUNE.replayLead;
   const body = VIDEO.lead + secs / rp.speed + rp.extra, end = sum.outcome === 'out' ? VIDEO.endOut : VIDEO.endFail;
-  rp.total = body + Math.max(end, VIDEO.min - VIDEO.card - body) + VIDEO.card;
+  rp.total = body + Math.max(end, VIDEO.min + VIDEO.minPad - VIDEO.card - body) + VIDEO.card;
   state = C.createState(layout);
   snapPrev(state, prevX, prevY);
   acc = 0; timeScale = 1; endT = 0; endOutcome = null; kick = 0; queued = null; ghost = null;
@@ -1078,6 +1099,8 @@ function replayBegin(record) {
   smashReset();
   bodiesDirty = true;
   stage.fx('reset');
+  rp.back = settings.rview === 'back';
+  stage.setView(rp.back ? 'back' : 'whole', rp.back ? { yaw: firstYaw(endLog) } : null);
   view.note(null);
   ui.quiet(false);
   phase = 'replay';
@@ -1125,7 +1148,7 @@ function replayEnded(outcome) {
   phase = 'replayEnd';
   endT = 0; endOutcome = outcome;
   const end = rp.recording ? (outcome === 'out' ? VIDEO.endOut : VIDEO.endFail) : (outcome === 'out' ? TUNE.resultOut : TUNE.resultFail);
-  resultDelay = Math.max(end, (rp.recording ? VIDEO.min - VIDEO.card : TUNE.replayMinSec) - rp.t);
+  resultDelay = Math.max(end, rp.recording ? VIDEO.min + VIDEO.minPad - VIDEO.card - (rp.t - rp.t0) : TUNE.replayMinSec - rp.t);
   if (outcome === 'out') { sfx.play('goal'); stage.fx('goal'); stage.setCamera('finish'); } else { sfx.play(outcome); stage.fx(outcome); }
   if (!rp.recording) ui.quiet(true);
 }
@@ -1144,6 +1167,7 @@ function replayExit() {
     stage.fx('reset');
   }
   rp.on = false; slowReset();
+  stage.setView('whole');
   view.note(null);
   phase = 'result';
   ui.setReplay({ view: null });
@@ -1199,7 +1223,7 @@ function recFrame() {
   } else c.a = 0;
   vf.card = rp.card; vf.cardA = rp.cardT < 0 ? 0 : clamp01(rp.cardT / VIDEO.cardFade);
   rec.frame(vf);
-  if (!rp.began) { rp.began = rec.begin(); if (!rp.began) { recordFail(); return; } }
+  if (!rp.began) { rp.began = rec.begin(); if (!rp.began) { recordFail(); return; } rp.t0 = rp.t; }
   const left = Math.max(0, Math.ceil(rp.total - rp.t));
   if (left !== rp.left) { rp.left = left; ui.setReplay({ chip: '録画中　のこり 約 ' + left + ' 秒' }); }
 }
@@ -1342,6 +1366,7 @@ function setSetting(k, v) {
   else if (k === 'ghost') { if (!v) ghost = null; else if (phase === 'ready') setupGhost(); }
   else if (k === 'vibe' && v) buzz('throw', 0.5);
   else if (k === 'pull' && coachOn) coachShow();
+  else if (k === 'pview' && (phase === 'ready' || phase === 'play' || phase === 'intro')) playView();
 }
 function syncBodies() {
   if (!bodiesDirty) return;
@@ -1519,6 +1544,7 @@ async function boot() {
     onReplay() { replayOpen(); },
     onReplayBack() { replayBack(); },
     onReplaySpeed(v) { replaySpeed(v); },
+    onReplayView(v) { setReplayView(v); },
     onRecord() { recordStart(); },
     onRecordStop() { recordStop(false); },
     onVideoShare() { videoShare(); },
@@ -1653,7 +1679,7 @@ function installDebug() {
       stop: { n: stopLog.n, ms: Math.round(stopLog.sec * 1000), on: stopT > 0 },
       slow: { n: slow.n, on: slow.t >= 0, t: +Math.max(0, slow.t).toFixed(4), hold: +slow.hold.toFixed(4), back: +slow.back.toFixed(4), scale: +timeScale.toFixed(4), real: Math.round(slow.real * 1000) },
       blast: { n: blastLog.n, max: blastLog.max, punch: blastLog.punch, punchMs: Math.round(blastLog.punchSec * 1000), vmax: BLAST_V, fromItems: BLAST_ITEMS },
-      trail: trail.n, ghost: !!ghost, plays, stageDead, wake: wakeWant, veil: !!(canvas && canvas.hasAttribute('data-veil')), settings: { ...settings }, insets: insetsNow, coach: coachOn, avoid: avoidNow, pull: settings.pull,
+      cam: stage.setView() || null, trail: trail.n, ghost: !!ghost, plays, stageDead, wake: wakeWant, veil: !!(canvas && canvas.hasAttribute('data-veil')), settings: { ...settings }, insets: insetsNow, coach: coachOn, avoid: avoidNow, pull: settings.pull,
       replay: { on: rp.on, speed: rp.speed, pick: rp.pick, recording: rp.recording, t: +rp.t.toFixed(2), total: +rp.total.toFixed(2), extra: +rp.extra.toFixed(4),
         video: rp.video ? { size: rp.video.blob.size, type: rp.video.type, name: rp.video.name, ms: Math.round(rp.video.ms) } : null },
       shot: !!shot, cleanShot: cleanOk, card: !!(share && share.blob), frames, perf: { ms: +perf.ms.toFixed(3), max: +perf.max.toFixed(2), steps: perf.steps, draws: perf.draws, shot: +perf.shot.toFixed(1), clean: +perf.clean.toFixed(1), card: +perf.card.toFixed(1), result: Math.round(perf.result), intro: Math.round(perf.intro), slow: perf.slow.slice(), gaps: perf.gaps.slice() },
@@ -1698,6 +1724,8 @@ function installDebug() {
     title() { toTitle(); return snap(); },
     pull(mode) { if (mode === pullMode(mode)) { setSetting('pull', mode); ui.setSettings(settings); } return settings.pull; },
     replay() { replayOpen(); return snap(); },
+    replayView(mode) { setReplayView(mode); return settings.rview; },
+    playView(mode) { setSetting('pview', mode === 'back' ? 'back' : 'whole'); return settings.pview; },
   };
 }
 boot().then(null, (e) => { note(e); });
