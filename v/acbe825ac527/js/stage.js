@@ -84,6 +84,11 @@ const T = {
   blastShake: 0.085, blastZoom: 0.14, blastZoomSec: [0.05, 0.12, 0.42],
   strikeZoom: 0.07, strikeZoomSec: [0.05, 0.08, 0.35],
   wallZoom: 0.04, wallZoomSec: [0.03, 0.03, 0.25],
+  backDist: 4.0, backTilt: 58, backLead: 1.4, backAim: 0.3,
+  backTurn: 7, backFollow: 14, backBand: 0.42,
+  backAimPx: 40,
+  fpsEye: 0.72, fpsPitch: 24, fpsDist: 1.5, fpsFov: 84, fpsHide: 2.5, fpsGhostR: 0.8,
+  backFov: 58, backFovFrom: 12,
   aimCalmRate: 12, aimCalmShake: 0.6,
   blastHopV: 32, blastWordPx: [40, 80], blastWordSec: 0.9, blastWordW: 0.9, blastWordAt: 0.24,
   blastWordK: [0.44, 0.56, 0.76],
@@ -1258,11 +1263,11 @@ export function createStage(canvas, opts = {}) {
   const pose = mkPose(), poseFrom = mkPose(), poseGoal = mkPose(), posePlay = mkPose(), poseLive = mkPose(), poseM = mkPose(), poseKeep = mkPose();
   let camMode = 'play', camT0 = -10, camDur = 0, playDirty = true, poseOk = false, poiX = 0, poiZ = 0, shake = 0, aimCalm = 0, speedK = 0, pxPerM = 50, playerX = 0, playerZ = 0, playerSpeed = 0;
   function applyPose(p, c) {
-    const st = Math.sin(p.tilt), ct = Math.cos(p.tilt), half = p.dist * Math.tan(T.fov * D2R / 2);
+    const st = Math.sin(p.tilt), ct = Math.cos(p.tilt), half = p.dist * Math.tan(c.fov * D2R / 2);
     c.position.set(p.tx + p.dist * st * Math.sin(p.yaw), p.ty + p.dist * ct, p.tz + p.dist * st * Math.cos(p.yaw));
     c.up.set(0, 1, 0); c.lookAt(p.tx, p.ty, p.tz);
     c.translateX(-p.panX * half * c.aspect); c.translateY(-p.panY * half);
-    c.near = Math.max(1, p.dist - 24); c.far = p.dist + 46;
+    c.near = p.dist < 8 ? 0.03 : Math.max(1, p.dist - 24); c.far = p.dist + 46;
     c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
   function fitPlay(o, m = T.fitMargin, south = T.fitSouth, pad = T.fitPad, tilt = T.tiltPlay, garden = false) {
@@ -1329,7 +1334,27 @@ export function createStage(canvas, opts = {}) {
     const rest = Math.max(0, camT0 + camDur - time);
     copyPose(poseFrom, pose); camT0 = time; camDur = Math.max(rest, sec);
   }
+  function eyeOn() { return viewMode === 'fps' && camMode === 'play' && pose.dist < T.fpsHide; }
+  const bk = { init: false, pre: null, yaw: 0, x: 0, z: 0 };
+  function backPose(dt) {
+    const r = playerRec, o = poseZoom;
+    if (!bk.init) { bk.init = true; bk.yaw = bk.pre != null ? bk.pre : r.yaw; bk.x = playerX; bk.z = playerZ; }
+    if (!aimOn) bk.yaw += angDiff(bk.yaw, r.yaw) * (1 - Math.exp(-T.backTurn * dt));
+    bk.x = damp(bk.x, playerX, T.backFollow, dt); bk.z = damp(bk.z, playerZ, T.backFollow, dt);
+    const fx = Math.cos(bk.yaw), fz = Math.sin(bk.yaw);
+    o.yaw = pose.yaw + angDiff(pose.yaw, Math.atan2(-fx, -fz));
+    o.panX = 0; o.panY = 0;
+    if (viewMode === 'fps') {
+      const p = T.fpsPitch * D2R, d = T.fpsDist, c = Math.cos(p);
+      o.tx = playerX + fx * c * d; o.tz = playerZ + fz * c * d; o.ty = r.y + r.lift + T.fpsEye - Math.sin(p) * d;
+      o.tilt = Math.PI / 2 - p; o.dist = d;
+      return;
+    }
+    o.tx = bk.x + fx * T.backLead; o.tz = bk.z + fz * T.backLead; o.ty = r.y + r.lift + T.backAim;
+    o.tilt = T.backTilt * D2R; o.dist = T.backDist;
+  }
   function updateView(dt) {
+    if (viewMode === 'back' || viewMode === 'fps') { if (playerRec) backPose(dt); return; }
     const h = house, w = poseWhole, th = Math.tan(T.fov * D2R / 2), pxWhole = cssH / (2 * th * w.dist);
     const px = viewMode === 'wide' ? clamp(cssW / (h.W + T.wideSide * 2), pxWhole, pxWhole * T.wideMaxZoom)
       : viewMode === 'near' ? clamp(T.nearPx, pxWhole * T.nearZoom[0], pxWhole * T.nearZoom[1]) : pxWhole;
@@ -1365,17 +1390,23 @@ export function createStage(canvas, opts = {}) {
     speedK = damp(speedK, camMode === 'play' && k >= 1 ? smooth(1.2, 5, playerSpeed) : 0, 2.5, dt);
     poiX = damp(poiX, playerX, 3.5, dt); poiZ = damp(poiZ, playerZ, 3.5, dt);
     copyPose(poseLive, pose);
-    poseLive.dist *= 1 - T.speedZoom * speedK;
-    poseLive.tx += (playerX - pose.tx) * T.speedLead * speedK; poseLive.tz += (playerZ - pose.tz) * T.speedLead * speedK;
+    const eye = viewMode === 'fps' && camMode === 'play';
+    if (!eye) {
+      poseLive.dist *= 1 - T.speedZoom * speedK;
+      poseLive.tx += (playerX - pose.tx) * T.speedLead * speedK; poseLive.tz += (playerZ - pose.tz) * T.speedLead * speedK;
+    }
     camKick.x = damp(camKick.x, 0, 13, dt); camKick.y = damp(camKick.y, 0, 13, dt);
     aimCalm = damp(aimCalm, aimOn ? 1 : 0, T.aimCalmRate, dt);
     const sk = shake * (1 - T.aimCalmShake * aimCalm);
     poseLive.panX += sk * Math.sin(time * 53) + camKick.x; poseLive.panY += sk * Math.cos(time * 67) + camKick.y;
-    const zk = camMode === 'play' ? zoomK() * (1 - aimCalm) : 0;
-    if (zk > 0) { poseLive.dist *= 1 - zk; poseLive.tx += (zoomP.x - poseLive.tx) * zk * 1.5; poseLive.tz += (zoomP.z - poseLive.tz) * zk * 1.5; }
+    const zk = camMode === 'play' && !eye ? zoomK() * (1 - aimCalm) : 0;
+    if (zk > 0) { poseLive.dist *= 1 - zk; if (viewMode !== 'back' && viewMode !== 'fps') { poseLive.tx += (zoomP.x - poseLive.tx) * zk * 1.5; poseLive.tz += (zoomP.z - poseLive.tz) * zk * 1.5; } }
     cam.aspect = cssW / cssH;
+    cam.fov = T.fov + (T.backFov - T.fov) * clamp((T.backFovFrom - pose.dist) / (T.backFovFrom - T.backDist), 0, 1)
+      + (T.fpsFov - T.backFov) * clamp((T.backDist - pose.dist) / (T.backDist - T.fpsDist), 0, 1);
     applyPose(poseLive, cam);
-    _v.set(house.W / 2 - 0.5, 0, house.H / 2).project(cam); _v2.set(house.W / 2 + 0.5, 0, house.H / 2).project(cam);
+    const near = (viewMode === 'back' || viewMode === 'fps') && camMode === 'play', mx = near ? poseLive.tx : house.W / 2, mz = near ? poseLive.tz : house.H / 2;
+    _v.set(mx - 0.5, 0, mz).project(cam); _v2.set(mx + 0.5, 0, mz).project(cam);
     pxPerM = Math.max(4, Math.hypot((_v2.x - _v.x) * cssW / 2, (_v2.y - _v.y) * cssH / 2));
   }
   function fitSun() {
@@ -1934,6 +1965,7 @@ export function createStage(canvas, opts = {}) {
         stP.move = sp > T.faceSpeed ? angDiff(r.yaw, Math.atan2(r.vz, r.vx)) : 0;
         if (r.api) { if (r.api.setRando) r.api.setRando((!p || p.rando !== false) && hold !== 'rando'); if (r.api.anim) r.api.anim(worldT, dt, stP); }
         playerX = r.x; playerZ = r.z; playerSpeed = sp; playerRec = r;
+        r.root.visible = !eyeOn();
       } else if (r.anim) { r.surprised = Math.max(0, r.surprised - dt / 1.4); r.st.speed = sp; r.st.surprised = r.surprised; r.st.spin = r.spin; r.anim(worldT, dt, r.st); }
       if (r.gone === 0 && sp > 0.3 && sp < 8 && lift === 0 && r.hy <= 0) {
         r.glint += sp * dt;
@@ -1963,7 +1995,8 @@ export function createStage(canvas, opts = {}) {
     if (g.face != null) ghost.yaw += angDiff(ghost.yaw, g.face) * (1 - Math.exp(-T.turnRate * dt));
     else ghost.yaw = Math.PI / 2;
     ghost.y = damp(ghost.y, fy, 18, dt);
-    ghost.root.visible = true; ghost.root.position.set(g.x, ghost.y, g.y); ghost.root.rotation.y = -ghost.yaw;
+    ghost.root.visible = !(eyeOn() && Math.hypot(g.x - playerX, g.y - playerZ) < T.fpsGhostR);
+    ghost.root.position.set(g.x, ghost.y, g.y); ghost.root.rotation.y = -ghost.yaw;
     stG.speed = sp; stG.mood = sp > 0.08 ? 'slide' : 'idle'; stG.move = sp > T.faceSpeed ? angDiff(ghost.yaw, Math.atan2(g.vy, g.vx)) : 0;
     if (ghost.api && ghost.api.anim) ghost.api.anim(worldT, dt, stG);
     blob(g.x, fy + 0.004, g.y, 0.3, 0.25);
@@ -2659,7 +2692,7 @@ export function createStage(canvas, opts = {}) {
     a.dispose(); renderer.setRenderTarget(null);
     tipMat.uniforms.uMap.value = rtMask.texture; masksDirty = false;
   }
-  const stat = { fps: 60, calls: 0, tris: 0, quality: qName, ms: 0 };
+  const stat = { fps: 60, calls: 0, tris: 0, quality: qName, ms: 0, self: true };
   const auto = { on: false, want: false, viewed: false, n: 0, skip: T.autoSkip, strikes: 0, iv: new Float32Array(T.autoFrames), wk: new Float32Array(T.autoFrames), nw: 0 };
   const px1 = new Uint8Array(4), bgCol = new THREE.Color(T.bg[1]), moodClean = new THREE.Vector4();
   let tiltF = 0.5, tiltB = 0.3, lastDraw = 0, worldT = 0, curPhase = null, stillN = 0, pendingQ = null;
@@ -2693,7 +2726,7 @@ export function createStage(canvas, opts = {}) {
     blobGeo.instanceCount = blobN; blobMesh.visible = blobN > 0; if (blobN) { bPos.needsUpdate = true; bStr.needsUpdate = true; }
     const ready = f.phase === 'play' && !!playerRec && playerSpeed < 0.03 && !(f.trail && f.trail.n > 1) && !sling.on;
     readyK = damp(readyK, ready ? 1 : 0, ready ? 4 : 9, rdt);
-    ringMesh.visible = readyK > 0.01 && !!playerRec;
+    ringMesh.visible = readyK > 0.01 && !!playerRec && !eyeOn();
     if (ringMesh.visible) { ringMat.uniforms.uP.value.set(playerX, playerRec.y + T.ringLift, playerZ, 1); ringMat.uniforms.uQ.value.set(readyK, time, T.ringR, 0); }
     chevFlow += rdt * T.chevFlow * readyK; chevMat.uniforms.uFlow.value = chevFlow;
     tiltBand(camMode);
@@ -2705,6 +2738,8 @@ export function createStage(canvas, opts = {}) {
     if (mode === 'title') { toScreen(house.start.x, 0, house.start.z); tb.f = 1 - scr.y / cssH; tb.b = 0.15; }
     else if (mode === 'finish') { toScreen((house.door.x1 + house.door.x2) / 2, 0, house.H); tb.f = 1 - scr.y / cssH; tb.b = 0.19; }
     else if (mode === 'result' && cssH - insets.top - insets.bottom < cssH * T.resultBand) { toScreen(poseLive.tx, 0.2, poseLive.tz); tb.f = 1 - scr.y / cssH; tb.b = Math.max(0.05, (cssH - insets.top - insets.bottom) / cssH * 0.42); }
+    else if (mode === 'play' && viewMode === 'fps') { tb.f = 0.5; tb.b = 1; }
+    else if (mode === 'play' && viewMode === 'back' && playerRec) { toScreen(playerX, playerRec.y + 0.3, playerZ); tb.f = 1 - scr.y / cssH; tb.b = T.backBand; }
     else { toScreen(house.W / 2, T.wallH, 0); const y0 = scr.y; toScreen(house.W / 2, 0, house.H + 0.7); tb.f = 1 - (y0 + scr.y) / 2 / cssH; tb.b = Math.abs(scr.y - y0) / 2 / cssH; }
   }
   function viewUniforms(focus, band, bw = bufW, bh = bufH) {
@@ -2765,7 +2800,7 @@ export function createStage(canvas, opts = {}) {
     if (bakeDirty) bake();
     if (masksDirty) drawMasks();
     drawTo(main, null, true);
-    stat.calls = renderer.info.render.calls; stat.tris = renderer.info.render.triangles; stat.quality = qName;
+    stat.calls = renderer.info.render.calls; stat.tris = renderer.info.render.triangles; stat.quality = qName; stat.self = playerRec ? playerRec.root.visible : true;
     const now = performance.now(), iv = now - lastDraw; lastDraw = now;
     if (iv > 0 && iv < 250) stat.fps = stat.fps * 0.92 + (1000 / iv) * 0.08;
     if (auto.on && iv > 0 && iv < 250) {
@@ -2807,6 +2842,35 @@ export function createStage(canvas, opts = {}) {
     o.x = rectL + (_v2.x * 0.5 + 0.5) * cssW; o.y = rectT + (0.5 - _v2.y * 0.5) * cssH;
     return o;
   }
+  function floorHit(clientX, clientY, o) {
+    _v2.set((clientX - rectL) / cssW * 2 - 1, 1 - (clientY - rectT) / cssH * 2, 0.5).unproject(cam).sub(cam.position);
+    if (!(_v2.y < -1e-9)) return null;
+    const t = -cam.position.y / _v2.y;
+    o.x = cam.position.x + _v2.x * t; o.y = cam.position.z + _v2.z * t;
+    return o;
+  }
+  const _hd = { x: 0, z: 0, fx: 0, fz: 1, half: 0.5 };
+  function heading() {
+    if ((viewMode !== 'back' && viewMode !== 'fps') || camMode !== 'play' || !playerRec) return null;
+    _hd.x = cam.position.x; _hd.z = cam.position.z; _hd.fx = -Math.sin(poseLive.yaw); _hd.fz = -Math.cos(poseLive.yaw);
+    _hd.half = Math.atan(Math.tan(cam.fov * D2R / 2) * cam.aspect);
+    return _hd;
+  }
+  const _ad = { x: 0, y: 0 }, _fa = { x: 0, y: 0 }, _fb = { x: 0, y: 0 };
+  function aimDir(dx, dy, out) {
+    if ((viewMode !== 'back' && viewMode !== 'fps') || camMode !== 'play' || !playerRec) return null;
+    const l = Math.hypot(dx, dy);
+    if (!(l > 0)) return null;
+    const o = out || { x: 0, y: 0 }, k = T.backAimPx / l;
+    project(playerX, playerZ, 0, _ad);
+    if (viewMode === 'back' && floorHit(_ad.x, _ad.y, _fa) && floorHit(_ad.x + dx * k, _ad.y + dy * k, _fb)) {
+      o.x = _fb.x - _fa.x; o.y = _fb.y - _fa.y;
+      if (o.x * o.x + o.y * o.y > 1e-10) return o;
+    }
+    const fx = -Math.sin(poseLive.yaw), fz = -Math.cos(poseLive.yaw);
+    o.x = -dx * fz - dy * fx; o.y = dx * fx - dy * fz;
+    return o;
+  }
   let snap = null;
   function freeSnap() { if (!snap) return; freeTargets(snap.t); snap.out.dispose(); snap = null; }
   function snapSet(w, h) {
@@ -2823,11 +2887,14 @@ export function createStage(canvas, opts = {}) {
     copyPose(poseKeep, poseLive);
     cssW = w; cssH = h; insets.top = insets.bottom = 0;
     fitPlay(poseLive, T.snapSide, T.snapSouth, 0, mode === 'result' ? T.tiltResult : T.tiltPlay, true);
+    const kFov = cam.fov; cam.fov = T.fov;
     cam.aspect = w / h; applyPose(poseLive, cam);
     _v.set(house.W / 2 - 0.5, 0, house.H / 2).project(cam); _v2.set(house.W / 2 + 0.5, 0, house.H / 2).project(cam);
     pxPerM = Math.max(4, Math.hypot((_v2.x - _v.x) * w / 2, (_v2.y - _v.y) * h / 2));
-    tiltBand('play'); viewUniforms(tb.f, tb.b + 0.04, w, h);
+    tiltBand('snap'); viewUniforms(tb.f, tb.b + 0.04, w, h);
     if (ghost) ghost.root.visible = false;
+    const kSelf = playerRec ? playerRec.root.visible : false;
+    if (playerRec) playerRec.root.visible = true;
     const kDest = dest ? dest.root.visible : false, kEcho = echo.root ? echo.root.visible : false;
     if (dest && !warming) { dest.root.visible = false; echo.root.visible = false; }
     ringMesh.visible = false; trailU.uPar.value.x = T.trailSnap[0]; trailU.uPar.value.w = T.trailSnap[1];
@@ -2841,8 +2908,9 @@ export function createStage(canvas, opts = {}) {
     else renderer.readRenderTargetPixels(sn.out, 0, 0, 1, 1, px1);
     renderer.setRenderTarget(null);
     cssW = kW; cssH = kH; insets.top = kT; insets.bottom = kB; pxPerM = kPx; copyPose(poseLive, poseKeep);
-    cam.aspect = cssW / cssH; applyPose(poseLive, cam);
+    cam.fov = kFov; cam.aspect = cssW / cssH; applyPose(poseLive, cam);
     if (ghost) ghost.root.visible = kGhost;
+    if (playerRec) playerRec.root.visible = kSelf;
     if (dest) { dest.root.visible = kDest; echo.root.visible = kEcho; }
     ringMesh.visible = kRing; trailU.uPar.value.x = kOp; trailU.uPar.value.w = kMin; postU.uMood.value = kMood; postU.uFlash.value.z = kFlash;
     viewUniforms(tiltF, tiltB);
@@ -2933,8 +3001,16 @@ export function createStage(canvas, opts = {}) {
       insets.top = t; insets.bottom = b; playDirty = true;
       if (poseOk && camMode !== 'play') { copyPose(poseFrom, pose); camT0 = time; camDur = Math.max(camDur, T.modeSec * 0.7); }
     },
-    resize, setCamera, render, fx, ground, project, itemIcon, snapshot, warm,
-    setView(mode) { if ((mode === 'near' || mode === 'wide' || mode === 'whole') && mode !== viewMode) { viewMode = mode; softCut(T.viewCutSec); } return viewMode; },
+    resize, setCamera, render, fx, ground, aimDir, project, itemIcon, snapshot, warm, heading,
+    setView(mode, o) {
+      if (mode !== 'near' && mode !== 'wide' && mode !== 'whole' && mode !== 'back' && mode !== 'fps') return viewMode;
+      const behind = mode === 'back' || mode === 'fps';
+      if (mode === viewMode && !(behind && o)) return viewMode;
+      viewMode = mode; bk.init = false; bk.pre = behind && o && Number.isFinite(o.yaw) ? o.yaw : null;
+      if (bk.pre != null && playerRec) playerRec.faceT = bk.pre;
+      softCut(T.viewCutSec);
+      return viewMode;
+    },
     setAvoid(list) { avoidPx = list && list.length ? list.map((q) => ({ x: q.x, y: q.y, w: q.w, h: q.h })) : list ? [] : null; labelDirty = true; placeLabels(); },
     setQuality(q) { auto.on = auto.want = q === 'auto'; auto.viewed = false; auto.n = 0; auto.nw = 0; auto.skip = 20; auto.strikes = 0; pendingQ = null; applyQuality(q === 'auto' ? 'high' : q); },
     stats() { return stat; },

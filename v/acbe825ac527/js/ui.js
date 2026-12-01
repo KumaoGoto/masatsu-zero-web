@@ -27,6 +27,7 @@ const ICONS = {
   music: '<path d="M9 17.5V6.5l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   vibe: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
   ghost: '<path d="M6 20v-8.5a6 6 0 0 1 12 0V20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><path d="M10 11v1M14 11v1"/>',
+  view: '<path d="M2.6 12s3.4-5.8 9.4-5.8 9.4 5.8 9.4 5.8-3.4 5.8-9.4 5.8S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.6"/>',
   sparkle: '<path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
   cat: '<path d="M5 10.5L5.5 4l4 3.2a8 8 0 0 1 5 0l4-3.2.5 6.5a7.5 7.5 0 1 1-14 0z"/><path d="M9.5 12.5v1M14.5 12.5v1M11 16.2l1 .8 1-.8"/>',
   rando: '<path d="M6 11a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5z"/><path d="M6 12.5h12M12 12.5v3M9.5 6V4.5h5V6"/>',
@@ -153,6 +154,7 @@ const PULL_FIG = (mode) => `<svg class="pull-fig" viewBox="0 0 64 40" aria-hidde
     ? '<path class="pf-band" d="M42 31H23"/><circle class="pf-finger" cx="18.5" cy="31" r="4.5"/>'
     : '<path class="pf-puff" d="M5.5 10.5v0M4 15.5v0"/><path class="pf-band" d="M21 31H40"/><path class="pf-tip" d="M41 28L44 31L41 34"/><circle class="pf-finger" cx="48.5" cy="31" r="4.5"/>'}
 </svg>`;
+const pviewOf = (v) => (v === 'back' || v === 'fps' ? v : 'whole');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function refs(el) { const o = {}; el.querySelectorAll('[data-r]').forEach((e) => { o[e.dataset.r] = e; }); return o; }
 const reduceMQ = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -288,6 +290,7 @@ function hudHTML() {
       <button type="button" class="btn-round pe h-retry" data-r="hRetry" aria-label="やりなおす">${ic('retry')}</button>
       <p class="idle-l" data-r="idleL"><span class="idle-dot"></span><span class="idle-t" data-r="idleT">${esc(readyHint(PULLS.def))}</span></p>
       <p class="replay-l">${ic('replay')}<span>リプレイ</span><b data-r="hReplayV"></b></p>
+      <div class="mmap" data-r="mmap" aria-hidden="true"><canvas data-r="mmapC"></canvas></div>
       <div class="hint" data-r="hint" role="status"><span class="hint-in" data-r="hintIn">${ic('drag')}<span class="hint-t" data-r="hintText"></span></span></div>
     </div>
   </section>`;
@@ -364,6 +367,13 @@ function replayHTML() {
     <div class="rp-view" data-r="rpView"></div>
     <p class="rp-chip" role="status"><span class="rp-dot"></span><span data-r="rpChip"></span></p>
     <div class="rp-bar" data-r="rpBar">
+      <div class="rp-row rp-cam pe">
+        <div class="seg rp-camseg" role="radiogroup" aria-label="リプレイの見え方" data-r="rpCam">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="whole">家ぜんぶ</button>
+          <button type="button" role="radio" aria-checked="false" data-v="back">うしろから</button>
+        </div>
+      </div>
       <div class="rp-row rp-watch pe">
         <button type="button" class="btn-round rp-back" data-r="rpBack" aria-label="結果へもどる">${ic('back')}</button>
         <div class="seg rp-speed" role="radiogroup" aria-label="リプレイの速さ" data-r="rpSpeed">
@@ -439,6 +449,15 @@ function settingsHTML() {
       <div class="set-block">
         <p class="set-cap" id="nf-s-inv-l">引く向き</p>
         <div class="choice" role="radiogroup" aria-labelledby="nf-s-inv-l" data-r="s_pull">${modes.map(opt).join('')}
+        </div>
+      </div>
+      <div class="set-block">
+        <p class="set-cap" id="nf-s-pv-l">${ic('view')}遊ぶ画面の見え方<small>TPS・FPS は試作。右上に地図</small></p>
+        <div class="seg seg-sub" role="radiogroup" aria-labelledby="nf-s-pv-l" data-r="s_pview">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="whole" aria-label="俯瞰（家ぜんぶ）"><b>俯瞰</b><small>家ぜんぶ</small></button>
+          <button type="button" role="radio" aria-checked="false" data-v="back" aria-label="TPS（うしろから）"><b>TPS</b><small>うしろから</small></button>
+          <button type="button" role="radio" aria-checked="false" data-v="fps" aria-label="FPS（目線）"><b>FPS</b><small>目線</small></button>
         </div>
       </div>
       <div class="set-group">${range('sfx', '効果音', 'sound')}${range('bgm', 'BGM', 'music')}</div>
@@ -829,6 +848,7 @@ export function createUI(handlers = {}) {
     setSwitch(R.s_vibe, !!settings.vibe);
     setSwitch(R.s_ghost, !!settings.ghost);
     setRadio(R.s_quality, settings.quality === 'high' || settings.quality === 'low' ? settings.quality : 'auto');
+    setRadio(R.s_pview, pviewOf(settings.pview));
     paintPull();
   }
   for (const k of ['sfx', 'bgm']) {
@@ -853,9 +873,11 @@ export function createUI(handlers = {}) {
   }
   radioGroup(R.s_pull, (v) => { settings.pull = pullMode(v); paintPull(); call('onSetting', 'pull', settings.pull); });
   radioGroup(R.s_quality, (v) => { settings.quality = v; setRadio(R.s_quality, v); call('onSetting', 'quality', v); });
+  radioGroup(R.s_pview, (v) => { settings.pview = pviewOf(v); setRadio(R.s_pview, settings.pview); call('onSetting', 'pview', settings.pview); });
   function setReplay(o = {}) {
     if (o.mode) { layers.replay.dataset.mode = o.mode; root.dataset.rp = o.mode; }
     if (o.speed != null) setRadio(R.rpSpeed, o.speed);
+    if (o.cam != null) setRadio(R.rpCam, o.cam === 'back' ? 'back' : 'whole');
     if (o.label != null) R.hReplayV.textContent = o.label;
     if (o.canRecord != null) R.rpRec.hidden = !o.canRecord;
     if (o.canShare != null) R.rpShare.hidden = !o.canShare;
@@ -863,6 +885,7 @@ export function createUI(handlers = {}) {
     if ('view' in o) { R.rpView.replaceChildren(); if (o.view && o.view.nodeType === 1) R.rpView.appendChild(o.view); }
   }
   radioGroup(R.rpSpeed, (v) => { setRadio(R.rpSpeed, v); call('onReplaySpeed', +v); });
+  radioGroup(R.rpCam, (v) => { setRadio(R.rpCam, v); call('onReplayView', v === 'back' ? 'back' : 'whole'); });
   const htPages = [...R.htPages.querySelectorAll('.ht-page')];
   const htDots = [...R.htDots.querySelectorAll('.dot')];
   let htCur = 0;
@@ -966,6 +989,12 @@ export function createUI(handlers = {}) {
       pick(+e.key - 1);
     }
   }, true);
+  function map(on) {
+    if (on != null) {
+      if (on) { R.mmap.setAttribute('data-on', ''); root.setAttribute('data-map', ''); } else { R.mmap.removeAttribute('data-on'); root.removeAttribute('data-map'); }
+    }
+    return R.mmapC;
+  }
   function quiet(on) {
     if (on) root.setAttribute('data-quiet', ''); else root.removeAttribute('data-quiet');
   }
@@ -987,7 +1016,7 @@ export function createUI(handlers = {}) {
   setInventory({ counts: ITEMS.map((it) => it.n), sel: C0 && Number.isInteger(C0.FIRST_ITEM) && C0.FIRST_ITEM >= 0 && C0.FIRST_ITEM < ITEMS.length ? C0.FIRST_ITEM : Math.max(0, ITEMS.findIndex((it) => it.id === 'kyoka')) });
   screen('title');
   return {
-    screen, setTitle, setHud, setInventory, idleHint, hint, toast, showResult, setSettings, setLayouts, insets, quiet, setReplay,
+    screen, setTitle, setHud, setInventory, idleHint, hint, toast, showResult, setSettings, setLayouts, insets, quiet, setReplay, map,
     get result() { return lastResult; },
   };
 }
