@@ -364,6 +364,13 @@ function replayHTML() {
     <div class="rp-view" data-r="rpView"></div>
     <p class="rp-chip" role="status"><span class="rp-dot"></span><span data-r="rpChip"></span></p>
     <div class="rp-bar" data-r="rpBar">
+      <div class="rp-row rp-cam pe">
+        <div class="seg rp-camseg" role="radiogroup" aria-label="リプレイの見え方" data-r="rpCam">
+          <span class="seg-ind" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="whole">家ぜんぶ</button>
+          <button type="button" role="radio" aria-checked="false" data-v="back">うしろから</button>
+        </div>
+      </div>
       <div class="rp-row rp-watch pe">
         <button type="button" class="btn-round rp-back" data-r="rpBack" aria-label="結果へもどる">${ic('back')}</button>
         <div class="seg rp-speed" role="radiogroup" aria-label="リプレイの速さ" data-r="rpSpeed">
@@ -856,6 +863,7 @@ export function createUI(handlers = {}) {
   function setReplay(o = {}) {
     if (o.mode) { layers.replay.dataset.mode = o.mode; root.dataset.rp = o.mode; }
     if (o.speed != null) setRadio(R.rpSpeed, o.speed);
+    if (o.cam != null) setRadio(R.rpCam, o.cam === 'back' ? 'back' : 'whole');
     if (o.label != null) R.hReplayV.textContent = o.label;
     if (o.canRecord != null) R.rpRec.hidden = !o.canRecord;
     if (o.canShare != null) R.rpShare.hidden = !o.canShare;
@@ -863,6 +871,7 @@ export function createUI(handlers = {}) {
     if ('view' in o) { R.rpView.replaceChildren(); if (o.view && o.view.nodeType === 1) R.rpView.appendChild(o.view); }
   }
   radioGroup(R.rpSpeed, (v) => { setRadio(R.rpSpeed, v); call('onReplaySpeed', +v); });
+  radioGroup(R.rpCam, (v) => { setRadio(R.rpCam, v); call('onReplayView', v === 'back' ? 'back' : 'whole'); });
   const htPages = [...R.htPages.querySelectorAll('.ht-page')];
   const htDots = [...R.htDots.querySelectorAll('.dot')];
   let htCur = 0;

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const CONFIG = {
-    VER: 4,
+    VER: 5,
     HZ: 240,
     LIMIT_TICKS: 7200,
     DIRS: 256,
@@ -12,18 +12,18 @@
     FIRST_ITEM: -1,
     THROW_GAP: 30,
     E_WALL: 50,
-    E_BODY: 85,
+    E_BODY: 90,
     E_ITEM_WALL: 30,
-    E_ITEM_BODY: 50,
+    E_ITEM_BODY: 70,
     GOAL_PAD: 50,
     OUT_X: 1000,
     OUT_Y: 1600,
     STUCK_MM_S: 4,
-    BLAST_G: 1500,
+    BLAST_G: 2200,
     CRASH_MIN: 8334,
-    CRASH_R_MIN: 600,
-    CRASH_R_MAX: 1000,
-    CRASH_V: 250,
+    CRASH_R_MIN: 800,
+    CRASH_R_MAX: 1400,
+    CRASH_V: 340,
     CRASH_GAP: 48,
     V_CAP: 262144,
     SUB_MAX: 16,
@@ -42,9 +42,9 @@
     ITEM_TOTAL_MAX: 12,
   };
   const ITEMS = [
-    { id: 'kutsu', name: '靴下', g: 60, n: 2, r: 70, kick: 3750, speed: 110000, hit: 200, blast: { r: 0, v: 0 } },
-    { id: 'kyoka', name: '教科書', g: 500, n: 4, r: 110, def: true, kick: 6667, speed: 85000, hit: 900, blast: { r: 800, v: 12500 } },
-    { id: 'rando', name: 'ランドセル', g: 1400, n: 1, r: 150, kick: 10833, speed: 62500, hit: 3000, blast: { r: 2000, v: 33000 } },
+    { id: 'kutsu', name: '靴下', g: 60, n: 2, r: 70, kick: 3750, speed: 110000, hit: 300, blast: { r: 0, v: 0 } },
+    { id: 'kyoka', name: '教科書', g: 500, n: 4, r: 110, def: true, kick: 6667, speed: 85000, hit: 1400, blast: { r: 1200, v: 19000 } },
+    { id: 'rando', name: 'ランドセル', g: 1400, n: 1, r: 150, kick: 10833, speed: 62500, hit: 4500, blast: { r: 2800, v: 50000 } },
   ];
   for (const it of ITEMS) { Object.freeze(it.blast); Object.freeze(it); }
   Object.freeze(ITEMS);

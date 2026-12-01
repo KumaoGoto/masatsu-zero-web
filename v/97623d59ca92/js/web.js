@@ -8,7 +8,7 @@ const SITE={
   announce:'',
   contact:'support.kumaogoto@gmail.com',
 };
-const WEB_VERSION='1.4.0';
+const WEB_VERSION='1.6.0';
 const BGM_DIR='bgm/';
 const BGM_LIST=[];
 const TERMS_VERSION=1, NAME_MAX=10, BOARD_SIZE=100, TIMEOUT_MS=8000;
@@ -110,8 +110,11 @@ function nameProblem(raw){
 }
 function newUid(){ const a=new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a,x=>x.toString(16).padStart(2,'0')).join(''); }
 function better(a,b){ if(!b) return true; if(!a) return false; if(a.tenths!==b.tenths) return a.tenths<b.tenths; return a.throws<b.throws; }
-function okLog(log){ return Array.isArray(log)&&log.length>0&&log.length<=9&&log.every(e=>Array.isArray(e)&&e.length===4&&e.every(isInt)); }
-function okRec(r){ return isObj(r)&&isInt(r.tenths)&&r.tenths>=0&&r.tenths<=600&&isInt(r.throws)&&r.throws>=1&&okLog(r.log); }
+const coreCfg=()=>{ try{ return window.NFCore.CONFIG||null; }catch(e){ return null; } };
+const tenthsMax=()=>{ const c=coreCfg(), t=c&&c.LIMIT_TICKS; return isInt(t)&&t>0?Math.floor(t/24):600; };
+const throwsMax=()=>{ const c=coreCfg(), n=c&&c.ITEM_TOTAL_MAX; return isInt(n)&&n>0?n:12; };
+function okLog(log){ return Array.isArray(log)&&log.length>0&&log.length<=throwsMax()&&log.every(e=>Array.isArray(e)&&e.length===4&&e.every(isInt)); }
+function okRec(r){ return isObj(r)&&isInt(r.tenths)&&r.tenths>=0&&r.tenths<=tenthsMax()&&isInt(r.throws)&&r.throws>=1&&okLog(r.log); }
 function loadDay(){
   const d=load(KEY.day);
   if(!isObj(d)||!isDay(d.date)||typeof d.layout!=='string'||!isInt(d.ver)) return null;
